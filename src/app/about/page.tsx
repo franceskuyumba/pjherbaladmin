@@ -111,7 +111,7 @@ export default function AboutPage() {
             ))}
           </div>
           <div className="mt-4 p-3 bg-[#1b4d3e] rounded-xl text-center">
-            <p className="text-white text-xs font-bold">🚚 FREE DELIVERY ACROSS ALL OF TANZANIA</p>
+            <p className="text-white text-xs font-bold">FREE DELIVERY ACROSS ALL OF TANZANIA</p>
             <p className="text-white/70 text-[10px] mt-0.5">No minimum order required</p>
           </div>
         </div>

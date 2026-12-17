@@ -30,6 +30,7 @@ A modern Next.js 15 application built with TypeScript and Tailwind CSS.
 ```
 nextjs/
 ├── public/             # Static assets
+├── legacy-app/         # Archived portal pages; not served by Next.js
 ├── src/
 │   ├── app/            # App router components
 │   │   ├── layout.tsx  # Root layout component

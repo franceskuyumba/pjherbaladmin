@@ -210,7 +210,7 @@ export default function OrderDetailModal({ order, onClose, onUpdate }: OrderDeta
 
   const handleWhatsApp = () => {
     const msg = encodeURIComponent(
-      `Habari ${order.customer.split(' ')[0]}! 🌿 Agizo lako #${order.orderId} la PJHERBAL CLINIC lina hali ya: *${status}*. Kwa maswali piga: +255763963644`
+      `Habari ${order.customer.split(' ')[0]}! Agizo lako #${order.orderId} la PJHERBAL CLINIC lina hali ya: *${status}*. Kwa maswali piga: +255763963644`
     );
     window.open(`https://wa.me/${order.phone.replace(/[\s+]/g, '')}?text=${msg}`, '_blank');
   };
@@ -273,7 +273,7 @@ Specialist: 0765754024
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={status} />
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${PAYMENT_STATUS_COLORS[paymentStatus]}`}>
-              💳 {paymentStatus.toUpperCase()}
+              {paymentStatus.toUpperCase()}
             </span>
             {deliveryStatus && (
               <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${DELIVERY_STATUS_CONFIG[deliveryStatus].color}`}>

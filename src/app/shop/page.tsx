@@ -48,17 +48,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   "General Wellness": 'bg-green-50 text-green-700',
 };
 
-const CATEGORY_ICONS: Record<string, string> = {
-  "Men's Health": '💪',
-  "Women's Wellness": '🌸',
-  "Weight Management": '⚖️',
-  "Brain & Focus": '🧠',
-  "Energy & Immunity": '⚡',
-  "Detox & Digestion": '🌿',
-  "Pain Relief": '💊',
-  "General Wellness": '🍃',
-};
-
 const CATEGORIES = [
   "Men\'s Health", "Women\'s Wellness", "Weight Management",
   "Energy & Immunity", "Brain & Focus", "Detox & Digestion", "Pain Relief", "General Wellness"
@@ -82,10 +71,10 @@ const PRICE_RANGES = [
 
 function BadgeChip({ badge }: { badge: 'bestseller' | 'new' | 'low_stock' }) {
   if (badge === 'bestseller') return (
-    <span className="absolute top-2 left-2 text-[9px] font-bold text-amber-700 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-full">⭐ Bestseller</span>
+    <span className="absolute top-2 left-2 text-[9px] font-bold text-amber-700 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-full">Bestseller</span>
   );
   if (badge === 'new') return (
-    <span className="absolute top-2 left-2 text-[9px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-full">✨ New</span>
+    <span className="absolute top-2 left-2 text-[9px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded-full">New</span>
   );
   if (badge === 'low_stock') return (
     <span className="absolute top-2 right-2 text-[9px] font-bold text-amber-700 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
@@ -279,7 +268,6 @@ function ShopContent() {
                 categoryFilter === cat ? 'bg-[#1b4d3e] text-white' : 'bg-[#f0f0f0] text-[#555] hover:bg-[#e8e8e8]'
               }`}
             >
-              <span>{CATEGORY_ICONS[cat]}</span>
               {cat}
             </button>
           ))}
