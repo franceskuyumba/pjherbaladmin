@@ -95,11 +95,11 @@ Our total liability shall not exceed the amount paid for the specific product or
     content: `For questions about these Terms and Conditions, please contact us:
 
 PJHERBAL CLINIC – Segerea Branch
-Segerea, Dar es Salaam, Tanzania
-Head Office: 0763 963 644
-Alt Line: 0750 405 256
-WhatsApp: +255 763 963 644
-Mon–Sat: 8:00 AM – 7:00 PM`,
+📍 Segerea, Dar es Salaam, Tanzania
+📞 Head Office: 0763 963 644
+📞 Alt Line: 0750 405 256
+💬 WhatsApp: +255 763 963 644
+🕐 Mon–Sat: 8:00 AM – 7:00 PM`,
   },
 ];
 

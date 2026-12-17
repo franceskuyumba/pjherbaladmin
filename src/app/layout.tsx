@@ -5,7 +5,6 @@ import '../styles/tailwind.css';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import AnalyticsScripts from '@/components/AnalyticsScripts';
-import WhatsAppContactButton from '@/components/WhatsAppContactButton';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -61,7 +60,6 @@ export default function RootLayout({
         <AuthProvider>
           {children}
         </AuthProvider>
-        <WhatsAppContactButton />
         <AnalyticsScripts />
         <Toaster
           position="bottom-right"

@@ -103,9 +103,9 @@ export default function AdminSettingsPage() {
   };
 
   const TABS = [
-    { id: 'clinic', label: 'Clinic Info' },
-    { id: 'payment', label: 'Payment APIs' },
-    { id: 'security', label: 'Security' },
+    { id: 'clinic', label: 'Clinic Info', icon: '🏥' },
+    { id: 'payment', label: 'Payment APIs', icon: '💳' },
+    { id: 'security', label: 'Security', icon: '🔒' },
   ] as const;
 
   return (
@@ -127,7 +127,7 @@ export default function AdminSettingsPage() {
               onClick={() => setActiveTab(t.id)}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${activeTab === t.id ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              {t.label}
+              {t.icon} {t.label}
             </button>
           ))}
         </div>
@@ -221,7 +221,7 @@ export default function AdminSettingsPage() {
           <form onSubmit={handleSavePayment} className="space-y-4">
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
               <p className="text-xs text-amber-800 font-medium">
-                <strong>Note:</strong> Payment gateway integrations are currently in development. Only Cash Payment is active. Configure API keys here for when integrations go live.
+                ⚠️ <strong>Note:</strong> Payment gateway integrations are currently in development. Only Cash Payment is active. Configure API keys here for when integrations go live.
               </p>
             </div>
 

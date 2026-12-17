@@ -85,10 +85,10 @@ Order records are retained for a minimum of 3 years for accounting and legal pur
     content: `If you have questions about this Privacy Policy or how we handle your data, please contact us:
 
 PJHERBAL CLINIC – Segerea Branch
-Segerea, Dar es Salaam, Tanzania
-Head Office: 0763 963 644
-Alt Line: 0750 405 256
-WhatsApp: +255 763 963 644`,
+📍 Segerea, Dar es Salaam, Tanzania
+📞 Head Office: 0763 963 644
+📞 Alt Line: 0750 405 256
+💬 WhatsApp: +255 763 963 644`,
   },
 ];
 

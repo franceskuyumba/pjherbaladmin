@@ -1,0 +1,58 @@
+.whatsapp-contact-button {
+  position: fixed;
+  z-index: 50;
+  top: 50%;
+  right: 1.25rem;
+  display: flex;
+  width: 4.5rem;
+  height: 4.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transform: translateY(-50%);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.whatsapp-contact-button:hover {
+  background: #1ebe5d;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.whatsapp-contact-button:focus-visible {
+  outline: 3px solid #166534;
+  outline-offset: 4px;
+}
+
+.whatsapp-contact-icon {
+  width: 3rem;
+  height: 3rem;
+  animation: whatsapp-icon-rotate 6s linear infinite;
+}
+
+@keyframes whatsapp-icon-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .whatsapp-contact-button {
+    right: 0.75rem;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .whatsapp-contact-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-contact-icon {
+    animation: none;
+  }
+}
