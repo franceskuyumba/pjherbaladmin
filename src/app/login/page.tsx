@@ -101,7 +101,7 @@ export default function LoginPage() {
                 />
               </div>
               {isPhone && (
-                <p className="text-[10px] text-[#4e9f3d] mt-1 font-medium">📱 Phone number detected</p>
+                <p className="text-[10px] text-[#4e9f3d] mt-1 font-medium">Phone number detected</p>
               )}
             </div>
             <div>

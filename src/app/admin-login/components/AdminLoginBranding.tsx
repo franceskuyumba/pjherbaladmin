@@ -55,7 +55,7 @@ export default function AdminLoginBranding() {
       {/* Footer */}
       <div className="mt-auto pt-8 relative z-10">
         <p className="text-xs text-primary-foreground/40">
-          © 2026 PJHERBAL CLINIC – Segerea Branch. All rights reserved.
+          Copyright 2026 PJHERBAL CLINIC – Segerea Branch. All rights reserved.
         </p>
       </div>
     </div>

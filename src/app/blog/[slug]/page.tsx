@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Leaf, ArrowLeft, Calendar, Tag, Loader2, Share2 } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
@@ -21,23 +21,25 @@ interface BlogPost {
   cover_image_url: string;
 }
 
-interface PageProps {
-  params: { slug: string };
-}
+type RelatedBlogPost = Pick<
+  BlogPost,
+  'id' | 'title' | 'slug' | 'excerpt' | 'category' | 'published_at' | 'cover_image_url' | 'author'
+>;
 
-export default function BlogPostPage({ params }: PageProps) {
+export default function BlogPostPage() {
   const supabase = createClient();
   const router = useRouter();
+  const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
-  const [related, setRelated] = useState<BlogPost[]>([]);
+  const [related, setRelated] = useState<RelatedBlogPost[]>([]);
 
   useEffect(() => {
     const fetchPost = async () => {
       const { data, error } = await supabase
         .from('blog_posts')
         .select('*')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .eq('status', 'published')
         .single();
 
@@ -59,7 +61,7 @@ export default function BlogPostPage({ params }: PageProps) {
       setLoading(false);
     };
     fetchPost();
-  }, [params.slug]);
+  }, [slug, router, supabase]);
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.share) {

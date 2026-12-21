@@ -23,28 +23,28 @@ const CAMPAIGN_TEMPLATES = [
   {
     id: 'abandoned_cart',
     title: 'Abandoned Cart Reminder',
-    icon: '🛒',
-    message: `Hello {name}! 👋\n\nYou left some amazing PJHERBAL products in your cart. Don't miss out!\n\n🌿 Your cart is waiting for you.\n🚚 FREE delivery across Tanzania.\n\nOrder now: https://pjherbalad2363.builtwithrocket.new/shop\n\n– PJHERBAL CLINIC, Segerea Branch\n📞 0763 963 644`,
+    icon: 'AC',
+    message: `Hello {name},\n\nYou left PJHERBAL products in your cart. Your cart is waiting for you, with free delivery across Tanzania.\n\nOrder now: https://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
-    id: 'reorder_prompt',title: 'Reorder Reminder',icon: '🔄',
-    message: `Hello {name}! 🌿\n\nIt's been a while since your last order. Time to restock your herbal wellness products!\n\n✅ Same great quality\n🚚 FREE delivery to your door\n💊 Your health is our priority\n\nShop now: https://pjherbalad2363.builtwithrocket.new/shop\n\n– PJHERBAL CLINIC, Segerea Branch\n📞 0763 963 644`,
+    id: 'reorder_prompt',title: 'Reorder Reminder',icon: 'RR',
+    message: `Hello {name},\n\nIt's been a while since your last order. It may be time to restock your wellness products.\n\nSame great quality and free delivery to your door. Your health is our priority.\n\nShop now: https://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
     id: 'flash_sale',
     title: 'Flash Sale Announcement',
-    icon: '⚡',
-    message: `🔥 FLASH SALE ALERT! 🔥\n\nHello {name}!\n\nFor the next 24 hours, enjoy SPECIAL DISCOUNTS on selected PJHERBAL products!\n\n🌿 Men's Health products\n💪 Energy & Immunity boosters\n⚖️ Weight Management solutions\n\n🚚 FREE delivery across Tanzania\n\nShop now before stock runs out:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\n– PJHERBAL CLINIC, Segerea Branch`,
+    icon: 'FS',
+    message: `FLASH SALE\n\nHello {name},\n\nFor the next 24 hours, enjoy special discounts on selected PJHERBAL products, including Men's Health, Energy & Immunity, and Weight Management products.\n\nFree delivery across Tanzania.\n\nShop now before stock runs out:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch`,
   },
   {
-    id: 'new_product',title: 'New Product Launch',icon: '🆕',
-    message: `Hello {name}! 🌿\n\nExciting news! We've just launched a NEW herbal wellness product at PJHERBAL CLINIC!\n\n✨ Specially formulated for Tanzanian health needs\n🌱 100% natural ingredients\n🚚 FREE delivery across Tanzania\n\nBe among the first to try it:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\n– PJHERBAL CLINIC, Segerea Branch\n📞 0763 963 644`,
+    id: 'new_product',title: 'New Product Launch',icon: 'NP',
+    message: `Hello {name},\n\nWe've launched a new herbal wellness product at PJHERBAL CLINIC, specially formulated for Tanzanian health needs with natural ingredients.\n\nFree delivery across Tanzania.\n\nBe among the first to try it:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
     id: 'wellness_tip',
     title: 'Wellness Tip + Soft Sell',
-    icon: '💡',
-    message: `Hello {name}! 🌿\n\nHealth Tip of the Week:\n\n"Staying hydrated and taking natural herbal supplements daily can significantly improve your energy levels and immunity."\n\n💊 Explore our Energy & Immunity range:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\n🚚 FREE delivery across Tanzania\n\n– PJHERBAL CLINIC, Segerea Branch`,
+    icon: 'WT',
+    message: `Hello {name},\n\nHealth tip of the week:\n\nStaying hydrated and choosing natural herbal supplements may support your energy levels and immunity.\n\nExplore our Energy & Immunity range:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nFree delivery across Tanzania.\n\nPJHERBAL CLINIC, Segerea Branch`,
   },
 ];
 
@@ -169,7 +169,7 @@ export default function AdminMarketingPage() {
               onClick={() => setTab(t)}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${tab === t ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              {t === 'campaigns' ? '📱 WhatsApp Campaigns' : '🏷️ Promo Codes'}
+              {t === 'campaigns' ? 'WhatsApp Campaigns' : 'Promo Codes'}
             </button>
           ))}
         </div>
@@ -191,7 +191,7 @@ export default function AdminMarketingPage() {
                 <div key={template.id} className="bg-card rounded-xl border border-border overflow-hidden">
                   <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{template.icon}</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-light text-xs font-bold text-primary">{template.icon}</span>
                       <span className="text-sm font-bold text-foreground">{template.title}</span>
                     </div>
                     <div className="flex gap-1.5">

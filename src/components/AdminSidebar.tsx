@@ -19,18 +19,8 @@ import {
   Boxes,
   Monitor,
 } from 'lucide-react';
-import Icon from '@/components/ui/AppIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
-
-
-interface NavItem {
-  id: string;
-  label: string;
-  href: string;
-  icon: React.ElementType;
-  badge?: number;
-}
 
 const navGroups = [
   {
@@ -61,11 +51,12 @@ const navGroups = [
 
 interface AdminSidebarProps {
   currentPath?: string;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
 }
 
-export default function AdminSidebar({ currentPath = '/' }: AdminSidebarProps) {
+export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileClose }: AdminSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { user, signOut } = useAuth();
   const router = useRouter();
 
@@ -116,6 +107,7 @@ export default function AdminSidebar({ currentPath = '/' }: AdminSidebarProps) {
                   <Link
                     key={item.id}
                     href={item.href}
+                    onClick={onMobileClose}
                     className={`nav-item ${active ? 'nav-item-active' : 'nav-item-inactive'} ${collapsed ? 'justify-center px-2' : ''} relative group`}
                     title={collapsed ? item.label : undefined}
                   >
@@ -218,12 +210,14 @@ export default function AdminSidebar({ currentPath = '/' }: AdminSidebarProps) {
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-foreground/40 z-40 lg:hidden fade-in"
-          onClick={() => setMobileOpen(false)}
+          onClick={onMobileClose}
         />
       )}
 
       {/* Mobile Drawer */}
       <aside
+        id="admin-mobile-nav"
+        aria-label="Admin navigation"
         className={`fixed top-0 left-0 h-full w-64 bg-card border-r border-border z-50 lg:hidden sidebar-transition flex flex-col shadow-modal ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <SidebarContent />

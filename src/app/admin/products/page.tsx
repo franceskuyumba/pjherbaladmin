@@ -331,12 +331,12 @@ export default function AdminProductsPage() {
                                 className="w-full h-full object-cover"
                                 onError={e => {
                                   (e.target as HTMLImageElement).style.display = 'none';
-                                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full gradient-emerald flex items-center justify-center"><span class="text-white text-xs">🌿</span></div>';
+                                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full gradient-emerald flex items-center justify-center"><span class="text-white text-xs">PJ</span></div>';
                                 }}
                               />
                             ) : (
                               <div className="w-full h-full gradient-emerald flex items-center justify-center">
-                                <span className="text-white text-xs">🌿</span>
+                                <span className="text-white text-xs">PJ</span>
                               </div>
                             )}
                           </div>
@@ -344,7 +344,7 @@ export default function AdminProductsPage() {
                             <p className="text-sm font-semibold text-foreground">{p.name}</p>
                             <p className="text-[11px] text-muted-foreground font-mono">{p.slug}</p>
                             {p.isFeatured && (
-                              <span className="text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">⭐ Featured</span>
+                              <span className="text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full"> Featured</span>
                             )}
                           </div>
                         </div>
@@ -603,7 +603,7 @@ export default function AdminProductsPage() {
                 {activeTab === 'images' && (
                   <div className="space-y-5">
                     <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700">
-                      <p className="font-semibold mb-0.5">📸 How to add product photos</p>
+                      <p className="font-semibold mb-0.5"> How to add product photos</p>
                       <p>Paste a direct image URL (ending in .jpg, .png, .webp). You can upload images to free services like <strong>imgbb.com</strong> or <strong>postimages.org</strong> and paste the direct link here.</p>
                     </div>
 

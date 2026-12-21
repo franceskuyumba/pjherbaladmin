@@ -3,15 +3,16 @@ import { createClient } from '@/lib/supabase/server';
 import ProductDetailClient from './ProductDetailClient';
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
   const supabase = await createClient();
   const { data } = await supabase
     .from('products')
     .select('name, description, image_url, category, price')
-    .eq('slug', params.slug)
+    .eq('slug', slug)
     .eq('is_active', true)
     .single();
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     openGraph: {
       type: 'website',
-      url: `${siteUrl}/product/${params.slug}`,
+      url: `${siteUrl}/product/${slug}`,
       title,
       description,
       images: [{ url: imageUrl, width: 800, height: 800, alt: `${data.name} – PJHERBAL herbal supplement` }],
@@ -48,6 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function ProductDetailPage({ params }: PageProps) {
-  return <ProductDetailClient slug={params.slug} />;
+export default async function ProductDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  return <ProductDetailClient slug={slug} />;
 }

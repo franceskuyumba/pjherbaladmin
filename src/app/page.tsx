@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { ShoppingCart, Star, Phone, MessageCircle, ChevronRight, Truck, Search, Plus, ArrowRight } from 'lucide-react';
+import { ShoppingCart, Star, Phone, MessageCircle, ChevronRight, Truck, Search, Plus, ArrowRight, BadgeCheck, Leaf } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import MobileBottomNav from '@/components/MobileBottomNav';
 
@@ -23,7 +23,7 @@ interface Product {
 const PROMO_BANNERS = [
   {
     id: 1,
-    headline: '🚚 FREE DELIVERY ACROSS TANZANIA',
+    headline: 'FREE DELIVERY ACROSS TANZANIA',
     sub: 'No Minimum Order — All Regions Covered',
     bg: 'bg-[#1b4d3e]',
     accent: 'text-[#d4af37]',
@@ -32,7 +32,7 @@ const PROMO_BANNERS = [
   },
   {
     id: 2,
-    headline: '🌿 100% Natural Herbal Products',
+    headline: '100% Natural Herbal Products',
     sub: 'Trusted by 2,000+ Customers Nationwide',
     bg: 'bg-[#2d6a4f]',
     accent: 'text-[#f0e68c]',
@@ -41,7 +41,7 @@ const PROMO_BANNERS = [
   },
   {
     id: 3,
-    headline: '💪 Men\'s Health Bestsellers',
+    headline: 'Men\'s Health Bestsellers',
     sub: 'ProstaHealth · VitalBoost · StaminaMax',
     bg: 'bg-[#1a3a2a]',
     accent: 'text-[#d4af37]',
@@ -50,7 +50,7 @@ const PROMO_BANNERS = [
   },
   {
     id: 4,
-    headline: '🌸 Women\'s Wellness Collection',
+    headline: 'Women\'s Wellness Collection',
     sub: 'FemVital · HormoBalance · GlowHerb',
     bg: 'bg-[#3d1a2a]',
     accent: 'text-[#f9c6d0]',
@@ -60,13 +60,13 @@ const PROMO_BANNERS = [
 ];
 
 const CATEGORIES = [
-  { name: "Men\'s Health", icon: '💪', href: "/shop?category=Men%27s+Health" },
-  { name: "Weight Mgmt", icon: '⚖️', href: "/shop?category=Weight+Management" },
-  { name: "Energy", icon: '⚡', href: "/shop?category=Energy+%26+Immunity" },
-  { name: "Women\'s", icon: '🌸', href: "/shop?category=Women%27s+Wellness" },
-  { name: "Brain", icon: '🧠', href: "/shop?category=Brain+%26+Focus" },
-  { name: "Detox", icon: '🌿', href: "/shop?category=Detox+%26+Digestion" },
-  { name: "All", icon: '🛒', href: "/shop" },
+  { name: "Men\'s Health", icon: 'MH', href: "/shop?category=Men%27s+Health" },
+  { name: "Weight Mgmt", icon: 'WM', href: "/shop?category=Weight+Management" },
+  { name: "Energy", icon: 'EN', href: "/shop?category=Energy+%26+Immunity" },
+  { name: "Women\'s", icon: 'WW', href: "/shop?category=Women%27s+Wellness" },
+  { name: "Brain", icon: 'BF', href: "/shop?category=Brain+%26+Focus" },
+  { name: "Detox", icon: 'DD', href: "/shop?category=Detox+%26+Digestion" },
+  { name: "All", icon: 'ALL', href: "/shop" },
 ];
 
 export default function HomePage() {
@@ -257,7 +257,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h2 className="text-sm font-extrabold text-[#1b4d3e]">🔥 Bestsellers</h2>
+              <h2 className="text-sm font-extrabold text-[#1b4d3e]">Bestsellers</h2>
               <p className="text-[10px] text-[#888] mt-0.5">Most ordered this week</p>
             </div>
             <Link href="/shop" className="text-xs font-semibold text-[#1b4d3e] flex items-center gap-0.5 hover:underline py-1 px-2 -mr-2">
@@ -299,7 +299,7 @@ export default function HomePage() {
                           onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                         />
                       ) : (
-                        <span className="text-4xl">🌿</span>
+                        <span className="text-xl font-bold text-white">PJ</span>
                       )}
                       {product.stockCount === 0 && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
@@ -382,12 +382,12 @@ export default function HomePage() {
       <section className="bg-white border-t border-b border-[#e8e4dc] py-4 px-3">
         <div className="max-w-3xl mx-auto grid grid-cols-3 gap-2">
           {[
-            { icon: '🚚', label: 'Free Delivery', sub: 'All Tanzania' },
-            { icon: '🌿', label: '100% Natural', sub: 'No chemicals' },
-            { icon: '✅', label: 'Certified', sub: 'Quality assured' },
+            { icon: Truck, label: 'Free Delivery', sub: 'All Tanzania' },
+            { icon: Leaf, label: '100% Natural', sub: 'No chemicals' },
+            { icon: BadgeCheck, label: 'Certified', sub: 'Quality assured' },
           ].map(({ icon, label, sub }) => (
             <div key={label} className="flex flex-col items-center text-center gap-1 py-1">
-              <span className="text-2xl">{icon}</span>
+              {React.createElement(icon, { size: 24, className: 'text-[#1b4d3e]' })}
               <p className="text-xs font-bold text-[#222] leading-tight">{label}</p>
               <p className="text-[10px] text-[#888]">{sub}</p>
             </div>
@@ -459,7 +459,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-            <p>© 2026 PJHERBAL CLINIC – Segerea Branch. All rights reserved.</p>
+            <p>Copyright 2026 PJHERBAL CLINIC – Segerea Branch. All rights reserved.</p>
             <div className="flex gap-3">
               <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy</Link>
               <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>

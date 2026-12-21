@@ -5,11 +5,11 @@ import AdminLayout from '@/components/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { Users, Search, MessageCircle, Phone, MapPin, ShoppingBag, TrendingUp, Loader2, RefreshCw, Eye } from 'lucide-react';
 import { toast } from 'sonner';
-import Icon from '@/components/ui/AppIcon';
 
 
 interface Customer {
   id: string;
+  profileId: string | null;
   customer: string;
   phone: string;
   email: string | null;
@@ -18,6 +18,19 @@ interface Customer {
   orderCount: number;
   totalSpent: number;
   lastOrderDate: string;
+  tiktokUrl: string | null;
+  facebookUrl: string | null;
+  instagramUrl: string | null;
+}
+
+function getSafeExternalUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function AdminCustomersPage() {
@@ -27,6 +40,8 @@ export default function AdminCustomersPage() {
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState('all');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [socialDraft, setSocialDraft] = useState({ tiktokUrl: '', facebookUrl: '', instagramUrl: '' });
+  const [savingSocialLinks, setSavingSocialLinks] = useState(false);
 
   const fetchCustomers = async () => {
     setLoading(true);
@@ -38,10 +53,21 @@ export default function AdminCustomersPage() {
 
       if (error) throw error;
 
-      // Aggregate by phone number
+      const { data: profiles, error: profilesError } = await supabase
+        .from('user_profiles')
+        .select('id, full_name, email, phone, tiktok_url, facebook_url, instagram_url');
+
+      if (profilesError) throw profilesError;
+
+      const { data: admins, error: adminsError } = await supabase
+        .from('admin_users')
+        .select('auth_user_id');
+      if (adminsError) throw adminsError;
+      const adminIds = new Set((admins || []).map(admin => admin.auth_user_id).filter(Boolean));
+
       const map = new Map<string, Customer>();
       (data || []).forEach((row: any) => {
-        const key = row.phone;
+        const key = row.phone || row.email;
         if (map.has(key)) {
           const existing = map.get(key)!;
           existing.orderCount += 1;
@@ -52,6 +78,7 @@ export default function AdminCustomersPage() {
         } else {
           map.set(key, {
             id: key,
+            profileId: null,
             customer: row.customer,
             phone: row.phone,
             email: row.email,
@@ -60,8 +87,42 @@ export default function AdminCustomersPage() {
             orderCount: 1,
             totalSpent: row.total || 0,
             lastOrderDate: row.created_at,
+            tiktokUrl: null,
+            facebookUrl: null,
+            instagramUrl: null,
           });
         }
+      });
+
+      (profiles || []).filter(profile => !adminIds.has(profile.id)).forEach(profile => {
+        const existing = Array.from(map.values()).find(customer =>
+          (profile.email && customer.email?.toLowerCase() === profile.email.toLowerCase()) ||
+          (profile.phone && customer.phone === profile.phone)
+        );
+        if (existing) {
+          existing.tiktokUrl = profile.tiktok_url;
+          existing.facebookUrl = profile.facebook_url;
+          existing.instagramUrl = profile.instagram_url;
+          existing.profileId = profile.id;
+          return;
+        }
+
+        const id = profile.phone || profile.email || profile.full_name;
+        map.set(id, {
+          id,
+          profileId: profile.id,
+          customer: profile.full_name || 'Customer',
+          phone: profile.phone || '',
+          email: profile.email,
+          region: '',
+          district: '',
+          orderCount: 0,
+          totalSpent: 0,
+          lastOrderDate: '',
+          tiktokUrl: profile.tiktok_url,
+          facebookUrl: profile.facebook_url,
+          instagramUrl: profile.instagram_url,
+        });
       });
 
       setCustomers(Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent));
@@ -86,6 +147,7 @@ export default function AdminCustomersPage() {
       const q = search.toLowerCase();
       data = data.filter(c =>
         c.customer?.toLowerCase().includes(q) ||
+        c.email?.toLowerCase().includes(q) ||
         c.phone?.includes(q) ||
         c.region?.toLowerCase().includes(q) ||
         c.district?.toLowerCase().includes(q)
@@ -96,6 +158,45 @@ export default function AdminCustomersPage() {
 
   const totalRevenue = customers.reduce((s, c) => s + c.totalSpent, 0);
   const totalOrders = customers.reduce((s, c) => s + c.orderCount, 0);
+
+  const openCustomerDetails = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setSocialDraft({
+      tiktokUrl: customer.tiktokUrl || '',
+      facebookUrl: customer.facebookUrl || '',
+      instagramUrl: customer.instagramUrl || '',
+    });
+  };
+
+  const saveCustomerSocialLinks = async () => {
+    if (!selectedCustomer?.profileId) return;
+    setSavingSocialLinks(true);
+    const { error } = await supabase
+      .from('user_profiles')
+      .update({
+        tiktok_url: socialDraft.tiktokUrl || null,
+        facebook_url: socialDraft.facebookUrl || null,
+        instagram_url: socialDraft.instagramUrl || null,
+      })
+      .eq('id', selectedCustomer.profileId);
+    setSavingSocialLinks(false);
+    if (error) {
+      toast.error('Failed to save social media links', { description: error.message });
+      return;
+    }
+
+    const updatedCustomer = {
+      ...selectedCustomer,
+      tiktokUrl: socialDraft.tiktokUrl || null,
+      facebookUrl: socialDraft.facebookUrl || null,
+      instagramUrl: socialDraft.instagramUrl || null,
+    };
+    setSelectedCustomer(updatedCustomer);
+    setCustomers(previous => previous.map(customer =>
+      customer.id === updatedCustomer.id ? updatedCustomer : customer
+    ));
+    toast.success('Social media links saved');
+  };
 
   const whatsappLink = (phone: string, name: string) => {
     const num = phone.replace(/\D/g, '');
@@ -113,7 +214,7 @@ export default function AdminCustomersPage() {
             <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Users size={20} className="text-primary" /> Customer Database
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">{customers.length} unique customers from order history</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{customers.length} registered customers and customers from order history</p>
           </div>
           <button onClick={fetchCustomers} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
             <RefreshCw size={13} /> Refresh
@@ -121,7 +222,7 @@ export default function AdminCustomersPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { label: 'Total Customers', value: customers.length.toString(), icon: Users, color: 'text-[#1b4d3e]', bg: 'bg-[#f0f7f4]' },
             { label: 'Total Orders', value: totalOrders.toString(), icon: ShoppingBag, color: 'text-[#4e9f3d]', bg: 'bg-[#f0f7f4]' },
@@ -213,12 +314,14 @@ export default function AdminCustomersPage() {
                         <span className="font-bold text-foreground">TZS {customer.totalSpent.toLocaleString()}</span>
                       </td>
                       <td className="px-4 py-3 text-right hidden lg:table-cell text-muted-foreground">
-                        {new Date(customer.lastOrderDate).toLocaleDateString('en-TZ', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {customer.lastOrderDate
+                          ? new Date(customer.lastOrderDate).toLocaleDateString('en-TZ', { day: 'numeric', month: 'short', year: 'numeric' })
+                          : '—'}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1.5">
                           <button
-                            onClick={() => setSelectedCustomer(customer)}
+                            onClick={() => openCustomerDetails(customer)}
                             className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                             title="View details"
                           >
@@ -271,7 +374,7 @@ export default function AdminCustomersPage() {
                   { label: 'District', value: selectedCustomer.district },
                   { label: 'Total Orders', value: selectedCustomer.orderCount.toString() },
                   { label: 'Total Spent', value: `TZS ${selectedCustomer.totalSpent.toLocaleString()}` },
-                  { label: 'Last Order', value: new Date(selectedCustomer.lastOrderDate).toLocaleDateString('en-TZ', { day: 'numeric', month: 'long', year: 'numeric' }) },
+                  { label: 'Last Order', value: selectedCustomer.lastOrderDate ? new Date(selectedCustomer.lastOrderDate).toLocaleDateString('en-TZ', { day: 'numeric', month: 'long', year: 'numeric' }) : 'No orders yet' },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex justify-between gap-2">
                     <span className="text-muted-foreground">{label}</span>
@@ -279,6 +382,44 @@ export default function AdminCustomersPage() {
                   </div>
                 ))}
               </div>
+              <div className="mt-4 space-y-2 text-xs">
+                {([
+                  { label: 'TikTok', key: 'tiktokUrl' },
+                  { label: 'Facebook', key: 'facebookUrl' },
+                  { label: 'Instagram', key: 'instagramUrl' },
+                ] as const).map(({ label, key }) => {
+                  const url = socialDraft[key];
+                  const safeUrl = getSafeExternalUrl(url);
+                  return (
+                    <div key={label} className="space-y-1">
+                      <label htmlFor={`admin-${key}`} className="text-muted-foreground">{label}</label>
+                      <input
+                        id={`admin-${key}`}
+                        type="url"
+                        value={url}
+                        onChange={event => setSocialDraft(previous => ({ ...previous, [key]: event.target.value }))}
+                        disabled={!selectedCustomer.profileId}
+                        placeholder="Profile URL"
+                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs disabled:opacity-60"
+                      />
+                      {safeUrl ? (
+                        <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="block truncate font-semibold text-primary underline">
+                          Open {label} profile
+                        </a>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+              {selectedCustomer.profileId && (
+                <button
+                  onClick={saveCustomerSocialLinks}
+                  disabled={savingSocialLinks}
+                  className="mt-4 w-full rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground disabled:opacity-60"
+                >
+                  {savingSocialLinks ? 'Saving…' : 'Save social media links'}
+                </button>
+              )}
               <div className="flex gap-2 mt-5">
                 <a
                   href={whatsappLink(selectedCustomer.phone, selectedCustomer.customer)}

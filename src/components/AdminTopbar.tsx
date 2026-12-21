@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { Search, Bell, Menu, X, ChevronDown, ExternalLink, LogOut, User, Settings } from 'lucide-react';
 import Link from 'next/link';
 
-export default function AdminTopbar() {
+interface AdminTopbarProps {
+  mobileMenuOpen: boolean;
+  onMenuClick: () => void;
+}
+
+export default function AdminTopbar({ mobileMenuOpen, onMenuClick }: AdminTopbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -23,7 +28,13 @@ export default function AdminTopbar() {
     <header className="bg-card border-b border-border px-4 lg:px-6 h-14 flex items-center justify-between flex-shrink-0 z-30">
       {/* Left: Mobile menu + breadcrumb */}
       <div className="flex items-center gap-3">
-        <button className="lg:hidden p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors duration-150">
+        <button
+          className="lg:hidden p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors duration-150"
+          onClick={onMenuClick}
+          aria-label={mobileMenuOpen ? 'Close admin navigation' : 'Open admin navigation'}
+          aria-controls="admin-mobile-nav"
+          aria-expanded={mobileMenuOpen}
+        >
           <Menu size={20} />
         </button>
         <div className="hidden sm:flex items-center gap-1.5 text-sm">
@@ -80,7 +91,7 @@ export default function AdminTopbar() {
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 top-full mt-2 w-80 bg-card border border-border rounded-xl shadow-modal z-50 scale-in overflow-hidden">
+            <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-1rem)] bg-card border border-border rounded-xl shadow-modal z-50 scale-in overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                 <p className="text-sm font-semibold text-foreground">Notifications</p>
                 <span className="text-xs text-muted-foreground">{unreadCount} unread</span>

@@ -1,14 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Package, LogOut, ShoppingBag, Phone, MessageCircle, ArrowRight, Loader2, Leaf, Heart, Download, RotateCcw, Copy, Check, Gift, X } from 'lucide-react';
+import { Package, LogOut, ShoppingBag, Phone, MessageCircle, ArrowRight, Loader2, Leaf, Heart, Download, RotateCcw, Copy, Check, Gift, X, Link2, Save } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import MobileBottomNav from '@/components/MobileBottomNav';
-import Icon from '@/components/ui/AppIcon';
+import WhatsAppContactButton from '@/components/WhatsAppContactButton';
+import { toast } from 'sonner';
 
 
 interface Order {
@@ -46,12 +47,12 @@ const STATUS_COLORS: Record<string, string> = {
   Cancelled: 'bg-red-100 text-red-700',
 };
 
-type ActiveTab = 'orders' | 'wishlist' | 'referral';
+type ActiveTab = 'orders' | 'wishlist' | 'referral' | 'profile';
 
 export default function CustomerDashboardPage() {
   const { user, signOut, loading: authLoading } = useAuth();
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('orders');
@@ -60,12 +61,14 @@ export default function CustomerDashboardPage() {
   const [referralCopied, setReferralCopied] = useState(false);
   const [reorderingId, setReorderingId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [socialLinks, setSocialLinks] = useState({ tiktok_url: '', facebook_url: '', instagram_url: '' });
+  const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push('/login');
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -80,7 +83,7 @@ export default function CustomerDashboardPage() {
       setLoadingOrders(false);
     };
     fetchOrders();
-  }, [user]);
+  }, [user, supabase]);
 
   useEffect(() => {
     if (activeTab !== 'wishlist' || !user) return;
@@ -99,7 +102,49 @@ export default function CustomerDashboardPage() {
       setLoadingWishlist(false);
     };
     loadWishlist();
-  }, [activeTab, user]);
+  }, [activeTab, user, supabase]);
+
+  useEffect(() => {
+    if (!user) return;
+    const loadProfile = async () => {
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .select('tiktok_url, facebook_url, instagram_url')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (error) {
+        toast.error('Could not load social media links', { description: error.message });
+        return;
+      }
+      if (data) {
+        setSocialLinks({
+          tiktok_url: data.tiktok_url || '',
+          facebook_url: data.facebook_url || '',
+          instagram_url: data.instagram_url || '',
+        });
+      }
+    };
+    loadProfile();
+  }, [user, supabase]);
+
+  const saveSocialLinks = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user) return;
+    setSavingProfile(true);
+    const { error } = await supabase.from('user_profiles').upsert({
+      id: user.id,
+      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
+      email: user.email || null,
+      phone: user.user_metadata?.phone || null,
+      ...socialLinks,
+    });
+    setSavingProfile(false);
+    if (error) {
+      toast.error('Could not save social media links', { description: error.message });
+      return;
+    }
+    toast.success('Social media links saved');
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -316,6 +361,7 @@ export default function CustomerDashboardPage() {
               { key: 'orders', label: 'My Orders', icon: Package },
               { key: 'wishlist', label: 'Wishlist', icon: Heart },
               { key: 'referral', label: 'Refer & Earn', icon: Gift },
+              { key: 'profile', label: 'Social Links', icon: Link2 },
             ].map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
@@ -500,6 +546,36 @@ export default function CustomerDashboardPage() {
               </div>
             </div>
           )}
+
+          {activeTab === 'profile' && (
+            <form onSubmit={saveSocialLinks} className="p-5 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-[#222]">Your social media links</h3>
+                <p className="mt-1 text-xs text-[#888]">Add profile links for your account. PJHERBAL administrators can view and manage these links.</p>
+              </div>
+              {([
+                { key: 'tiktok_url', label: 'TikTok' },
+                { key: 'facebook_url', label: 'Facebook' },
+                { key: 'instagram_url', label: 'Instagram' },
+              ] as const).map(({ key, label }) => (
+                <div key={key}>
+                  <label htmlFor={key} className="mb-1.5 block text-xs font-semibold text-[#444]">{label}</label>
+                  <input
+                    id={key}
+                    type="url"
+                    value={socialLinks[key]}
+                    onChange={event => setSocialLinks(previous => ({ ...previous, [key]: event.target.value }))}
+                    placeholder={`https://${label.toLowerCase()}.com/your-profile`}
+                    className="w-full rounded-lg border border-[#e0e0e0] px-3.5 py-2.5 text-sm focus:border-[#1b4d3e] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30"
+                  />
+                </div>
+              ))}
+              <button type="submit" disabled={savingProfile} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1b4d3e] py-3 text-sm font-bold text-white transition-colors hover:bg-[#163d30] disabled:opacity-60">
+                {savingProfile ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                {savingProfile ? 'Saving…' : 'Save social links'}
+              </button>
+            </form>
+          )}
         </div>
 
         {/* Contact */}
@@ -524,6 +600,7 @@ export default function CustomerDashboardPage() {
       </div>
 
       <MobileBottomNav />
+      <WhatsAppContactButton />
     </div>
   );
 }

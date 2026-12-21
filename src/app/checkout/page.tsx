@@ -37,16 +37,16 @@ const PAYMENT_METHODS = [
     id: 'cash',
     label: 'Cash Payment',
     sub: 'Pay on delivery or at branch',
-    icon: '💵',
+    icon: 'CA',
     active: true,
     description: 'Your order will be placed with PENDING status. Our team will contact you to confirm delivery and collect payment.',
   },
-  { id: 'mpesa', label: 'M-Pesa', sub: 'Coming Soon', icon: '📱', active: false },
-  { id: 'mixx', label: 'Mixx by Yas', sub: 'Coming Soon', icon: '💳', active: false },
-  { id: 'halopesa', label: 'HaloPesa', sub: 'Coming Soon', icon: '📲', active: false },
-  { id: 'airtel', label: 'Airtel Money', sub: 'Coming Soon', icon: '📡', active: false },
-  { id: 'nmb', label: 'NMB Bank', sub: 'Coming Soon', icon: '🏦', active: false },
-  { id: 'crdb', label: 'CRDB Bank', sub: 'Coming Soon', icon: '🏛️', active: false },
+  { id: 'mpesa', label: 'M-Pesa', sub: 'Coming Soon', icon: 'MP', active: false },
+  { id: 'mixx', label: 'Mixx by Yas', sub: 'Coming Soon', icon: 'MY', active: false },
+  { id: 'halopesa', label: 'HaloPesa', sub: 'Coming Soon', icon: 'HP', active: false },
+  { id: 'airtel', label: 'Airtel Money', sub: 'Coming Soon', icon: 'AM', active: false },
+  { id: 'nmb', label: 'NMB Bank', sub: 'Coming Soon', icon: 'NB', active: false },
+  { id: 'crdb', label: 'CRDB Bank', sub: 'Coming Soon', icon: 'CR', active: false },
 ];
 
 const STEPS = ['Cart', 'Details', 'Payment', 'Confirm'];
@@ -156,7 +156,9 @@ export default function CheckoutPage() {
 
       // Increment promo code usage if applied
       if (appliedPromo?.valid && appliedPromo.code) {
-        await supabase.rpc('increment_promo_usage', { promo_code: appliedPromo.code }).catch(() => {});
+        await Promise.resolve(
+          supabase.rpc('increment_promo_usage', { promo_code: appliedPromo.code })
+        ).catch(() => {});
       }
 
       // Clear cart and promo
@@ -313,7 +315,7 @@ export default function CheckoutPage() {
                 {paymentMethod === 'cash' && (
                   <div className="mt-4 p-3.5 bg-[#f0f7f4] border border-[#c8e6c9] rounded-xl">
                     <p className="text-xs text-[#1b4d3e] font-medium leading-relaxed">
-                      💵 <strong>Cash Payment:</strong> Your order will be placed with PENDING status. Our team will contact you within 24 hours to confirm delivery details and collect payment on delivery or at our Segerea Branch.
+                      <strong>Cash Payment:</strong> Your order will be placed with PENDING status. Our team will contact you within 24 hours to confirm delivery details and collect payment on delivery or at our Segerea Branch.
                     </p>
                   </div>
                 )}

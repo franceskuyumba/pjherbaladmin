@@ -2,15 +2,22 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2, ArrowLeft, CheckCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import AppLogo from '@/components/ui/AppLogo';
 
+const SOCIAL_FIELDS = [
+  { name: 'tiktokUrl', label: 'TikTok' },
+  { name: 'facebookUrl', label: 'Facebook' },
+  { name: 'instagramUrl', label: 'Instagram' },
+] as const;
+
 export default function RegisterPage() {
   const { signUp } = useAuth();
-  const router = useRouter();
-  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({
+    fullName: '', email: '', phone: '', tiktokUrl: '', facebookUrl: '', instagramUrl: '',
+    password: '', confirmPassword: '',
+  });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -33,7 +40,13 @@ export default function RegisterPage() {
     }
     setLoading(true);
     try {
-      await signUp(form.email, form.password, { fullName: form.fullName });
+      await signUp(form.email, form.password, {
+        fullName: form.fullName,
+        phone: form.phone,
+        tiktokUrl: form.tiktokUrl,
+        facebookUrl: form.facebookUrl,
+        instagramUrl: form.instagramUrl,
+      });
       setSuccess(true);
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.');
@@ -95,6 +108,23 @@ export default function RegisterPage() {
               <label className="block text-xs font-semibold text-[#444] mb-1.5">Phone Number</label>
               <input name="phone" value={form.phone} onChange={handleChange} placeholder="+255 7XX XXX XXX" className="w-full px-3.5 py-2.5 rounded-lg border border-[#e0e0e0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30 focus:border-[#1b4d3e]" />
             </div>
+            <fieldset className="space-y-3 rounded-xl border border-[#e8e4dc] p-3">
+              <legend className="px-1 text-xs font-semibold text-[#444]">Social media links (optional)</legend>
+              {SOCIAL_FIELDS.map(({ name, label }) => (
+                <div key={name}>
+                  <label htmlFor={name} className="mb-1 block text-xs font-semibold text-[#444]">{label}</label>
+                  <input
+                    id={name}
+                    name={name}
+                    type="url"
+                    value={form[name]}
+                    onChange={handleChange}
+                    placeholder={`https://${label.toLowerCase()}.com/your-profile`}
+                    className="w-full rounded-lg border border-[#e0e0e0] px-3.5 py-2.5 text-sm focus:border-[#1b4d3e] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30"
+                  />
+                </div>
+              ))}
+            </fieldset>
             <div>
               <label className="block text-xs font-semibold text-[#444] mb-1.5">Password *</label>
               <div className="relative">

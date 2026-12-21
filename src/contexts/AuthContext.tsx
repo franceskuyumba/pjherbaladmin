@@ -41,14 +41,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   // Email/Password Sign Up
-  const signUp = async (email: string, password: string, metadata = {}) => {
+  const signUp = async (
+    email: string,
+    password: string,
+    metadata: {
+      fullName?: string;
+      phone?: string;
+      tiktokUrl?: string;
+      facebookUrl?: string;
+      instagramUrl?: string;
+      avatarUrl?: string;
+    } = {}
+  ) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: metadata?.fullName || '',
-          avatar_url: metadata?.avatarUrl || ''
+          phone: metadata.phone || '',
+          tiktok_url: metadata.tiktokUrl || '',
+          facebook_url: metadata.facebookUrl || '',
+          instagram_url: metadata.instagramUrl || '',
+          avatar_url: metadata.avatarUrl || ''
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`
       }

@@ -194,7 +194,7 @@ export default function POSPage() {
 
   return (
     <AdminLayout currentPath="/admin/pos">
-      <div className="flex flex-col lg:flex-row h-full gap-0 min-h-screen">
+      <div className="flex flex-col lg:flex-row h-full gap-0 min-h-[calc(100dvh-5.5rem)] lg:min-h-[calc(100dvh-6.5rem)]">
         {/* Products Panel */}
         <div className="flex-1 p-5 overflow-y-auto">
           <div className="flex items-center justify-between mb-4">
