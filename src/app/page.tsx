@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { ShoppingCart, Star, Phone, MessageCircle, ChevronRight, Truck, Search, Plus, ArrowRight, BadgeCheck, Leaf } from 'lucide-react';
+import { ShoppingCart, Star, Phone, MessageCircle, ChevronRight, Truck, Search, Plus, ArrowRight, BadgeCheck, Leaf, UserRound, Scale, Zap, Venus, Brain, Sparkles, LayoutGrid } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import MobileBottomNav from '@/components/MobileBottomNav';
 
@@ -60,13 +60,13 @@ const PROMO_BANNERS = [
 ];
 
 const CATEGORIES = [
-  { name: "Men\'s Health", icon: 'MH', href: "/shop?category=Men%27s+Health" },
-  { name: "Weight Mgmt", icon: 'WM', href: "/shop?category=Weight+Management" },
-  { name: "Energy", icon: 'EN', href: "/shop?category=Energy+%26+Immunity" },
-  { name: "Women\'s", icon: 'WW', href: "/shop?category=Women%27s+Wellness" },
-  { name: "Brain", icon: 'BF', href: "/shop?category=Brain+%26+Focus" },
-  { name: "Detox", icon: 'DD', href: "/shop?category=Detox+%26+Digestion" },
-  { name: "All", icon: 'ALL', href: "/shop" },
+  { name: "Men\'s Health", icon: UserRound, href: "/shop?category=Men%27s+Health" },
+  { name: "Weight Mgmt", icon: Scale, href: "/shop?category=Weight+Management" },
+  { name: "Energy", icon: Zap, href: "/shop?category=Energy+%26+Immunity" },
+  { name: "Women\'s", icon: Venus, href: "/shop?category=Women%27s+Wellness" },
+  { name: "Brain", icon: Brain, href: "/shop?category=Brain+%26+Focus" },
+  { name: "Detox", icon: Sparkles, href: "/shop?category=Detox+%26+Digestion" },
+  { name: "All", icon: LayoutGrid, href: "/shop" },
 ];
 
 export default function HomePage() {
@@ -176,10 +176,14 @@ export default function HomePage() {
 
       {/* ── PROMO BANNER SLIDER ── */}
       <section className="relative overflow-hidden">
-        <div className={`${banner.bg} transition-colors duration-500 px-4 py-4 sm:py-7`}>
-          <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className={`${banner.bg} transition-colors duration-500 px-4 py-5 sm:py-8`}>
+          <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-center sm:text-left">
-              <p className="text-sm sm:text-xl font-extrabold text-white leading-tight mb-1">
+              <div className="inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white/90 text-[9px] font-bold uppercase tracking-[0.16em]">
+                <Leaf size={11} className="text-[#d4af37]" />
+                Segerea Branch
+              </div>
+              <p className="text-lg sm:text-2xl font-extrabold text-white leading-tight mb-1.5">
                 {banner.headline}
               </p>
               <p className={`text-xs sm:text-sm ${banner.accent} font-medium`}>{banner.sub}</p>
@@ -242,10 +246,12 @@ export default function HomePage() {
               <Link
                 key={cat.name}
                 href={cat.href}
-                className="flex-shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl border border-[#e8e4dc] bg-[#f9f8f6] hover:border-[#1b4d3e] hover:bg-[#f0f7f4] active:bg-[#e8f5e9] transition-all text-center min-w-[60px] min-h-[56px] justify-center"
+                className="group flex-shrink-0 flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-2xl border border-[#e8e4dc] bg-white hover:border-[#1b4d3e]/40 hover:bg-[#f0f7f4] active:scale-95 transition-all text-center min-w-[68px] min-h-[68px] justify-center"
               >
-                <span className="text-lg leading-none">{cat.icon}</span>
-                <span className="text-[9px] font-semibold text-[#333] leading-tight whitespace-nowrap">{cat.name}</span>
+                <span className="w-9 h-9 rounded-full bg-[#edf5ef] text-[#1b4d3e] flex items-center justify-center group-hover:bg-[#1b4d3e] group-hover:text-white transition-colors">
+                  {React.createElement(cat.icon, { size: 17, strokeWidth: 1.8 })}
+                </span>
+                <span className="text-[9px] font-bold text-[#333] leading-tight whitespace-nowrap">{cat.name}</span>
               </Link>
             ))}
           </div>
@@ -290,7 +296,7 @@ export default function HomePage() {
                     className="flex flex-col flex-1"
                   >
                     {/* Product Image */}
-                    <div className="relative h-40 sm:h-44 bg-[#e8f5e9] flex items-center justify-center overflow-hidden">
+                    <div className="relative h-44 sm:h-52 bg-[#edf5ef] flex items-center justify-center overflow-hidden">
                       {product.imageUrl ? (
                         <img
                           src={product.imageUrl}
