@@ -7,6 +7,7 @@ import { Toaster } from 'sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import AnalyticsScripts from '@/components/AnalyticsScripts';
 import ReferralClickTracker from '@/components/ReferralClickTracker';
+import WhatsAppContactButton from '@/components/WhatsAppContactButton';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -63,6 +64,7 @@ export default function RootLayout({
           {children}
         </AuthProvider>
         <ReferralClickTracker />
+        <WhatsAppContactButton />
         <AnalyticsScripts />
         <Toaster
           position="bottom-right"
