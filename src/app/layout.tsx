@@ -27,7 +27,6 @@ export const metadata: Metadata = {
     default: 'PJHERBAL CLINIC | Herbal Wellness Products in Tanzania',
     template: '%s | PJHERBAL CLINIC',
   },
-  alternates: { canonical: '/' },
   description: 'Premium herbal remedies and wellness products from PJHERBAL CLINIC Segerea Branch, Dar es Salaam. Free delivery across Tanzania. Shop Men\'s Health, Women\'s Wellness, Weight Management, and more.',
   keywords: ['herbal remedies', 'natural wellness', 'Tanzania', 'Dar es Salaam', 'PJHERBAL', 'herbal clinic', 'men health', 'women wellness'],
   openGraph: {
@@ -65,6 +64,32 @@ export default function RootLayout({
   return (
     <html lang="en" className={plusJakartaSans.variable}>
       <body className={plusJakartaSans.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: 'PJHERBAL CLINIC',
+              url: 'https://www.pjherbalclinic.online',
+              logo: 'https://www.pjherbalclinic.online/assets/images/app_logo.png',
+              description: 'Herbal wellness products and customer support from PJHERBAL CLINIC, Segerea, Dar es Salaam, Tanzania.',
+              telephone: '+255763963644',
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Segerea, Dar es Salaam',
+                addressCountry: 'TZ',
+              },
+              areaServed: { '@type': 'Country', name: 'Tanzania' },
+              contactPoint: {
+                '@type': 'ContactPoint',
+                telephone: '+255765754024',
+                contactType: 'customer support',
+                availableLanguage: ['English'],
+              },
+            }),
+          }}
+        />
         <AuthProvider>
           {children}
         </AuthProvider>
