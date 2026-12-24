@@ -413,9 +413,12 @@ function ShopContent() {
                       {product.badge && product.stockCount > 0 && <BadgeChip badge={product.badge} />}
                     </div>
                     <div className="p-3 flex-1">
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${CATEGORY_COLORS[product.category] || 'bg-gray-100 text-gray-600'}`}>
-                        {product.category}
-                      </span>
+                      <div className="mb-1 flex flex-wrap gap-1">
+                        {getSupplementPlacements(product.name).slice(0,2).map(placement => (
+                          <span key={placement.subcategoryId} className="rounded-full bg-[#edf5ef] px-1.5 py-0.5 text-[8px] font-bold leading-tight text-[#1b4d3e]">{placement.subcategoryName.split(' (')[0]}</span>
+                        ))}
+                        {getSupplementPlacements(product.name).length === 0 && <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold text-gray-600">{product.category}</span>}
+                      </div>
                       <h3 className="text-xs font-bold text-[#222] mt-1.5 leading-tight line-clamp-2 group-hover:text-[#1b4d3e] transition-colors">{product.name}</h3>
                       {product.description && (
                         <p className="text-[10px] text-[#888] mt-1 line-clamp-1">{product.description}</p>
