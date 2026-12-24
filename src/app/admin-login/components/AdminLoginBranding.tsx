@@ -13,7 +13,7 @@ const features = [
 
 export default function AdminLoginBranding() {
   return (
-    <div className="hidden lg:flex flex-col gradient-emerald w-[480px] xl:w-[520px] 2xl:w-[560px] flex-shrink-0 p-10 xl:p-12 relative overflow-hidden">
+    <div className="pj-motion-enter hidden lg:flex flex-col gradient-emerald w-[480px] xl:w-[520px] 2xl:w-[560px] flex-shrink-0 p-10 xl:p-12 relative overflow-hidden">
       {/* Background blobs */}
       <div className="absolute top-0 right-0 w-64 h-64 blob-gold pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-48 h-48 blob-emerald pointer-events-none opacity-50" />
@@ -40,7 +40,7 @@ export default function AdminLoginBranding() {
         {features?.map((f) => {
           const Icon = f?.icon;
           return (
-            <div key={f?.id} className="flex items-start gap-3.5">
+            <div key={f?.id} className="pj-motion-card flex items-start gap-3.5">
               <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center flex-shrink-0 mt-0.5">
                 <Icon size={18} className="text-primary-foreground" />
               </div>
