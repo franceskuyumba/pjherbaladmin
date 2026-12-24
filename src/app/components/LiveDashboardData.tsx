@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight,
+  Activity, AlertTriangle, ArrowRight,
   Boxes, RefreshCw, ShoppingBag, TrendingUp, Users,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -34,7 +34,7 @@ const paid = (order: Order) => order.payment_status === 'paid' ||
   ['Paid', 'Processing', 'Dispatched', 'Delivered'].includes(order.order_status);
 
 export default function LiveDashboardData() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [customerCount, setCustomerCount] = useState<number | null>(null);
