@@ -274,3 +274,40 @@
     min-width: 40px;
   }
 }
+
+
+/* PJ Herbal rich motion system — restrained, responsive and accessible. */
+@keyframes pj-rise-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes pj-soft-glow {
+  0%, 100% { box-shadow: 0 12px 34px rgba(27, 77, 62, .12); }
+  50% { box-shadow: 0 18px 46px rgba(78, 159, 61, .24); }
+}
+@keyframes pj-orbit {
+  to { transform: rotate(360deg); }
+}
+.pj-motion-enter {
+  animation: pj-rise-in 720ms cubic-bezier(.2,.75,.25,1) both;
+}
+.pj-motion-delay-1 { animation-delay: 90ms; }
+.pj-motion-delay-2 { animation-delay: 180ms; }
+.pj-motion-delay-3 { animation-delay: 270ms; }
+.pj-motion-glow { animation: pj-soft-glow 5s ease-in-out infinite; }
+.pj-motion-card {
+  transition: transform 260ms cubic-bezier(.2,.75,.25,1), box-shadow 260ms ease, border-color 260ms ease;
+}
+.pj-motion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 42px rgba(18, 61, 43, .12);
+  border-color: rgba(78, 159, 61, .35);
+}
+.pj-motion-orbit { animation: pj-orbit 18s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pj-motion-enter, .pj-motion-glow, .pj-motion-orbit {
+    animation: none !important;
+  }
+  .pj-motion-card { transition: none !important; }
+  .pj-motion-card:hover { transform: none; }
+}
