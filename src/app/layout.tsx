@@ -6,6 +6,7 @@ import '../styles/whatsapp-contact.css';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import AnalyticsScripts from '@/components/AnalyticsScripts';
+import ReferralClickTracker from '@/components/ReferralClickTracker';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_TZ',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://pjherbalad2363.builtwithrocket.new',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online',
     siteName: 'PJHERBAL CLINIC',
     title: 'PJHERBAL CLINIC – Natural Herbal Wellness Tanzania',
     description: 'Premium herbal remedies and wellness products from PJHERBAL CLINIC Segerea Branch, Dar es Salaam.',
@@ -61,6 +62,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
         </AuthProvider>
+        <ReferralClickTracker />
         <AnalyticsScripts />
         <Toaster
           position="bottom-right"
