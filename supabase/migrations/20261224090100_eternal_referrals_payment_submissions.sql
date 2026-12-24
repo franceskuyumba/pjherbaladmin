@@ -275,3 +275,25 @@ REVOKE ALL ON FUNCTION public.mark_referral_click_converted() FROM PUBLIC;
 DROP TRIGGER IF EXISTS orders_mark_referral_conversion ON public.orders;
 CREATE TRIGGER orders_mark_referral_conversion AFTER INSERT ON public.orders
 FOR EACH ROW EXECUTE FUNCTION public.mark_referral_click_converted();
+
+-- Narrow administrator access to the actions required for review.
+DROP POLICY IF EXISTS customer_social_profiles_admin_manage ON public.customer_social_profiles;
+DROP POLICY IF EXISTS customer_social_profiles_admin_read ON public.customer_social_profiles;
+CREATE POLICY customer_social_profiles_admin_read ON public.customer_social_profiles
+FOR SELECT TO authenticated USING (private.is_admin());
+
+DROP POLICY IF EXISTS eternal_memberships_admin_manage ON public.eternal_memberships;
+DROP POLICY IF EXISTS eternal_memberships_admin_read ON public.eternal_memberships;
+DROP POLICY IF EXISTS eternal_memberships_admin_update ON public.eternal_memberships;
+CREATE POLICY eternal_memberships_admin_read ON public.eternal_memberships
+FOR SELECT TO authenticated USING (private.is_admin());
+CREATE POLICY eternal_memberships_admin_update ON public.eternal_memberships
+FOR UPDATE TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin());
+
+DROP POLICY IF EXISTS payment_submissions_admin_manage ON public.payment_submissions;
+DROP POLICY IF EXISTS payment_submissions_admin_read ON public.payment_submissions;
+DROP POLICY IF EXISTS payment_submissions_admin_update ON public.payment_submissions;
+CREATE POLICY payment_submissions_admin_read ON public.payment_submissions
+FOR SELECT TO authenticated USING (private.is_admin());
+CREATE POLICY payment_submissions_admin_update ON public.payment_submissions
+FOR UPDATE TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin());
