@@ -50,6 +50,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       tiktokUrl?: string;
       facebookUrl?: string;
       instagramUrl?: string;
+      eternalId?: string;
       avatarUrl?: string;
     } = {}
   ) => {
@@ -63,6 +64,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           tiktok_url: metadata.tiktokUrl || '',
           facebook_url: metadata.facebookUrl || '',
           instagram_url: metadata.instagramUrl || '',
+          eternal_id: metadata.eternalId || '',
           avatar_url: metadata.avatarUrl || ''
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`
