@@ -8,7 +8,7 @@ import { statusTabs } from './ordersData';
 import OrderDetailModal from './OrderDetailModal';
 import { toast } from 'sonner';
 
-export type PaymentMethod = 'M-Pesa' | 'Tigo Pesa' | 'Airtel Money' | 'HaloPesa' | 'CRDB Bank' | 'NMB Bank' | 'Selcom';
+export type PaymentMethod = 'M-Pesa' | 'Tigo Pesa' | 'Airtel Money' | 'HaloPesa' | 'CRDB Bank' | 'NMB Bank' | 'Selcom' | 'cash' | 'Lipa Namba';
 
 export interface OrderItem {
   id: string;
@@ -60,6 +60,8 @@ const paymentMethodColors: Record<string, string> = {
   'CRDB Bank': 'bg-slate-100 text-slate-700',
   'NMB Bank': 'bg-purple-100 text-purple-700',
   'Selcom': 'bg-amber-100 text-amber-700',
+  'cash': 'bg-slate-100 text-slate-700',
+  'Lipa Namba': 'bg-emerald-100 text-emerald-800',
 };
 
 const DELIVERY_STATUS_COLORS: Record<string, string> = {
