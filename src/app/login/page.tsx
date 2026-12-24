@@ -60,7 +60,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f9f8f6] flex flex-col">
+    <div className="pj-motion-enter min-h-screen bg-gradient-to-br from-[#f7faf7] via-white to-[#f4f0df] flex flex-col">
       <header className="bg-white border-b border-[#e8e4dc] px-4 py-3">
         <div className="max-w-sm mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-[#555] hover:text-[#1b4d3e] transition-colors">
@@ -74,7 +74,7 @@ export default function LoginPage() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
-          <div className="text-center mb-8">
+          <div className="pj-motion-enter pj-motion-delay-1 text-center mb-8">
             <div className="flex justify-center mb-3">
               <AppLogo size={56} />
             </div>
@@ -82,7 +82,7 @@ export default function LoginPage() {
             <p className="text-sm text-[#888] mt-1">Sign in to your PJHERBAL account</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#e8e4dc] p-6 shadow-sm space-y-4">
+          <form onSubmit={handleSubmit} className="pj-motion-enter pj-motion-delay-2 rounded-2xl border border-white bg-white/90 p-6 shadow-[0_24px_70px_rgba(27,77,62,.12)] backdrop-blur-xl space-y-4">
             <div>
               <label className="block text-xs font-semibold text-[#444] mb-1.5">
                 Email or Phone Number
@@ -134,7 +134,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#1b4d3e] text-white rounded-xl font-bold text-sm hover:bg-[#163d30] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              className="pj-motion-glow w-full py-3 bg-gradient-to-r from-[#1b4d3e] to-[#4e9f3d] text-white rounded-xl font-bold text-sm hover:brightness-110 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {loading ? <><Loader2 size={15} className="animate-spin" /> Signing in…</> : 'Sign In'}
             </button>
