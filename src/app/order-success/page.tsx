@@ -11,6 +11,8 @@ function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams?.get('order') || 'PJH-XXXX';
   const total = parseInt(searchParams?.get('total') || '0', 10);
+  const method = searchParams?.get('method') || 'cash';
+  const isLipaNamba = method === 'lipa_namba';
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
@@ -56,7 +58,7 @@ function OrderSuccessContent() {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-xs text-[#888]">Payment</span>
-              <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Cash on Delivery</span>
+              <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">{isLipaNamba ? "Lipa Namba" : "Cash on Delivery"}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-xs text-[#888]">Status</span>
@@ -69,12 +71,21 @@ function OrderSuccessContent() {
             <p className="text-xs font-bold text-[#1b4d3e] mb-2 flex items-center gap-1.5">
               <Truck size={13} /> What happens next?
             </p>
-            <ol className="space-y-1.5 text-xs text-[#555]">
-              <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">1.</span> Our team reviews your order</li>
-              <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">2.</span> We call you to confirm delivery details</li>
-              <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">3.</span> Products are dispatched to your location</li>
-              <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">4.</span> Pay cash on delivery — FREE across Tanzania</li>
-            </ol>
+            {isLipaNamba ? (
+              <div className="space-y-2 text-xs text-[#555]">
+                <p>Pay TZS {total.toLocaleString()} to Lipa Namba <strong className="text-[#1b4d3e]">58822674</strong>.</p>
+                <p>Account name: <strong>PETRO PETRO BETWERI</strong>.</p>
+                <p>After payment, sign in to your customer account and submit the transaction ID. The order remains pending until the admin verifies it.</p>
+                <Link href="/customer-dashboard" className="inline-flex min-h-9 items-center rounded-lg bg-[#1b4d3e] px-3 text-[11px] font-bold text-white">Submit transaction ID</Link>
+              </div>
+            ) : (
+              <ol className="space-y-1.5 text-xs text-[#555]">
+                <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">1.</span> Our team reviews your order</li>
+                <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">2.</span> We call you to confirm delivery details</li>
+                <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">3.</span> Products are dispatched to your location</li>
+                <li className="flex gap-2"><span className="font-bold text-[#1b4d3e]">4.</span> Pay cash on delivery — FREE across Tanzania</li>
+              </ol>
+            )}
           </div>
 
           {/* Contact */}
