@@ -1,14 +1,15 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+
+const SITE_URL = 'https://www.pjherbalclinic.online';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://pjherbalad2363.builtwithrocket.new';
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
         disallow: [
-          '/admin/',
+          '/admin',
           '/admin-login',
           '/overview-dashboard',
           '/orders-management',
@@ -16,9 +17,13 @@ export default function robots(): MetadataRoute.Robots {
           '/checkout',
           '/order-success',
           '/cart',
+          '/login',
+          '/register',
+          '/forgot-password',
         ],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }
