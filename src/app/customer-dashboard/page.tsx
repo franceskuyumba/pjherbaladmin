@@ -313,23 +313,40 @@ export default function CustomerDashboardPage() {
       </header>
 
       <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
-        {/* Profile Card */}
-        <div className="bg-gradient-to-r from-[#1b4d3e] to-[#4e9f3d] rounded-2xl p-5 text-white">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center flex-shrink-0">
-              <span className="text-xl font-bold">{initials}</span>
+        {/* Personalized welcome card */}
+        <section className="pj-motion-enter pj-motion-glow relative isolate overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-br from-[#103b2d] via-[#1b4d3e] to-[#4e9f3d] p-5 text-white shadow-[0_20px_55px_rgba(27,77,62,.2)] sm:p-7">
+          <div className="pj-motion-orbit pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[28px] border-white/10" />
+          <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-[#d4af37]/15 blur-3xl" />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/10 p-2 shadow-lg backdrop-blur-sm">
+                <AppLogo size={48} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/70">PJ Herbal Clinic · Customer space</p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">Welcome back, {userName}</h2>
+                <p className="mt-1 truncate text-xs text-white/75">{userEmail}</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold">{userName}</h2>
-              <p className="text-white/70 text-xs">{userEmail}</p>
-              <p className="text-white/60 text-[10px] mt-0.5">PJHERBAL Member</p>
+            <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
+              <p className="text-[9px] font-bold uppercase tracking-[.16em] text-white/65">Membership</p>
+              <p className="mt-1 text-sm font-bold">PJ Herbal Member</p>
+              {Boolean(user.user_metadata?.eternal_id || user.user_metadata?.eternalId) && (
+                <p className="mt-1 text-[11px] font-semibold text-[#ffe08a]">Eternal ID: {user.user_metadata?.eternal_id || user.user_metadata?.eternalId}</p>
+              )}
             </div>
           </div>
-        </div>
+          <div className="relative mt-6 flex flex-wrap gap-2">
+            <Link href="/shop" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[#1b4d3e] transition hover:-translate-y-0.5 hover:bg-[#fff8df]">
+              <ShoppingBag size={15} /> Explore products <ArrowRight size={14} />
+            </Link>
+            <span className="inline-flex min-h-10 items-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/90">Your account, orders and saved items</span>
+          </div>
+        </section>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-3">
-          <Link href="/shop" className="bg-white rounded-xl border border-[#e8e4dc] p-4 flex items-center gap-3 hover:border-[#1b4d3e]/30 hover:shadow-sm transition-all">
+          <Link href="/shop" className="pj-motion-card bg-white rounded-xl border border-[#e8e4dc] p-4 flex items-center gap-3 hover:border-[#1b4d3e]/30 hover:shadow-sm transition-all">
             <div className="w-9 h-9 rounded-lg bg-[#f0f7f4] flex items-center justify-center">
               <ShoppingBag size={16} className="text-[#1b4d3e]" />
             </div>
@@ -355,7 +372,7 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl border border-[#e8e4dc] overflow-hidden">
+        <div className="pj-motion-enter pj-motion-delay-2 pj-motion-card bg-white rounded-xl border border-[#e8e4dc] overflow-hidden">
           <div className="flex border-b border-[#e8e4dc]">
             {[
               { key: 'orders', label: 'My Orders', icon: Package },
