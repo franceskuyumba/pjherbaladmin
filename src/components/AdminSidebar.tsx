@@ -27,8 +27,8 @@ const navGroups = [
     label: 'Core',
     items: [
       { id: 'nav-dashboard', label: 'Dashboard', href: '/overview-dashboard', icon: LayoutDashboard },
-      { id: 'nav-orders', label: 'Orders', href: '/orders-management', icon: ShoppingCart, badge: 8 },
-      { id: 'nav-products', label: 'Products', href: '/admin/products', icon: Package, badge: 3 },
+      { id: 'nav-orders', label: 'Orders', href: '/orders-management', icon: ShoppingCart },
+      { id: 'nav-products', label: 'Products', href: '/admin/products', icon: Package },
       { id: 'nav-inventory', label: 'Inventory', href: '/admin/inventory', icon: Boxes },
       { id: 'nav-pos', label: 'POS', href: '/admin/pos', icon: Monitor },
     ],
@@ -74,7 +74,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
     return currentPath === href || currentPath.startsWith(href + '/');
   };
 
-  const userEmail = user?.email || 'admin@pjherbal.co.tz';
+  const userEmail = user?.email || 'Signed-in account';
   const userInitials = userEmail.slice(0, 2).toUpperCase();
 
   const SidebarContent = () => (
@@ -126,7 +126,6 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
                     {collapsed && (
                       <div className="absolute left-full ml-2 px-2 py-1 bg-foreground text-primary-foreground text-xs rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50">
                         {item.label}
-                        {item.badge && <span className="ml-1 text-accent">({item.badge})</span>}
                       </div>
                     )}
                   </Link>
