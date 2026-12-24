@@ -243,3 +243,35 @@ DROP TRIGGER IF EXISTS payment_submission_verified_update_order ON public.paymen
 CREATE TRIGGER payment_submission_verified_update_order
 AFTER UPDATE OF status ON public.payment_submissions
 FOR EACH ROW EXECUTE FUNCTION public.apply_payment_submission_verification();
+
+-- Attribute referral conversions to the tracked click session.
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS referral_visitor_id uuid;
+DROP POLICY IF EXISTS member_read_own_referral_clicks ON public.referral_clicks;
+CREATE POLICY member_read_own_referral_clicks ON public.referral_clicks
+FOR SELECT TO authenticated USING (
+  EXISTS (
+    SELECT 1 FROM public.customers c
+    JOIN public.eternal_memberships em ON em.customer_id = c.id
+    WHERE c.referral_code = referral_clicks.referral_code
+      AND c.auth_user_id = (select auth.uid()) AND em.status = 'verified'
+  )
+);
+CREATE OR REPLACE FUNCTION public.mark_referral_click_converted()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NEW.referral_code IS NOT NULL AND NEW.referral_visitor_id IS NOT NULL THEN
+    UPDATE public.referral_clicks SET converted = true, order_id = NEW.id
+    WHERE id = (
+      SELECT rc.id FROM public.referral_clicks rc
+      WHERE rc.referral_code = NEW.referral_code AND rc.visitor_id = NEW.referral_visitor_id
+      ORDER BY rc.clicked_at DESC LIMIT 1
+    );
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.mark_referral_click_converted() FROM PUBLIC;
+DROP TRIGGER IF EXISTS orders_mark_referral_conversion ON public.orders;
+CREATE TRIGGER orders_mark_referral_conversion AFTER INSERT ON public.orders
+FOR EACH ROW EXECUTE FUNCTION public.mark_referral_click_converted();
