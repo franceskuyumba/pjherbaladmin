@@ -104,7 +104,7 @@ export default function LiveDashboardData() {
 
   return (
     <div className="space-y-6 pb-8">
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123d2b] via-[#1c5a3b] to-[#287447] px-5 py-6 text-white shadow-[0_18px_45px_rgba(18,61,43,0.14)] sm:px-7 sm:py-7">
+      <section className="pj-motion-enter pj-motion-glow relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123d2b] via-[#1c5a3b] to-[#287447] px-5 py-6 text-white shadow-[0_18px_45px_rgba(18,61,43,0.14)] sm:px-7 sm:py-7">
         <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border-[34px] border-white/5" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -126,8 +126,8 @@ export default function LiveDashboardData() {
       )}
 
       <section className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-        {cards.map(({ label, value, detail, icon: Icon, tone }) => (
-          <article key={label} className="group rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.045)] transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5">
+        {cards.map(({ label, value, detail, icon: Icon, tone }, index) => (
+          <article key={label} className="pj-motion-enter pj-motion-card group rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.045)] sm:p-5" style={{ animationDelay: `${index * 90}ms` }}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#718278]">{label}</p>
@@ -143,7 +143,7 @@ export default function LiveDashboardData() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-        <div className="rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.04)] sm:p-5 xl:col-span-3">
+        <div className="pj-motion-enter pj-motion-delay-2 pj-motion-card rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.04)] sm:p-5 xl:col-span-3">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div><h2 className="text-sm font-bold text-[#1b4330] sm:text-base">Paid revenue trend</h2><p className="mt-1 text-xs text-[#8a9b91]">Last six calendar months · TZS</p></div>
             <span className="rounded-lg bg-[#f0f7f4] px-2.5 py-1.5 text-[10px] font-bold text-[#27613e]">Live records</span>
@@ -166,7 +166,7 @@ export default function LiveDashboardData() {
           <p className="mt-3 text-[10px] text-slate-400">Revenue includes orders marked paid or completed. Cancelled and unpaid orders are excluded.</p>
         </div>
 
-        <div className="rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.04)] sm:p-5 xl:col-span-2">
+        <div className="pj-motion-enter pj-motion-delay-3 pj-motion-card rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.04)] sm:p-5 xl:col-span-2">
           <h2 className="text-sm font-bold text-[#1b4330] sm:text-base">Store health</h2>
           <p className="mt-1 text-xs text-[#8a9b91]">Current operational indicators</p>
           <div className="mt-5 space-y-4">
@@ -180,7 +180,7 @@ export default function LiveDashboardData() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[#e7eee9] bg-white shadow-[0_5px_22px_rgba(20,65,45,0.04)]">
+      <section className="pj-motion-enter pj-motion-delay-3 overflow-hidden rounded-2xl border border-[#e7eee9] bg-white shadow-[0_5px_22px_rgba(20,65,45,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf2ee] px-4 py-4 sm:px-5">
           <div><h2 className="text-sm font-bold text-[#1b4330] sm:text-base">Recent orders</h2><p className="mt-1 text-xs text-[#8a9b91]">Latest orders stored in your database</p></div>
           <Link href="/orders-management" className="inline-flex items-center gap-1 text-xs font-bold text-[#1b4d3e] hover:underline">View all orders <ArrowRight size={13} /></Link>
