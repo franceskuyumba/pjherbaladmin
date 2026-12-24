@@ -19,6 +19,7 @@ interface Order {
   order_status: string;
   created_at: string;
   payment_method: string;
+  payment_status: string;
   items?: OrderItem[];
 }
 
@@ -66,6 +67,9 @@ export default function CustomerDashboardPage() {
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [referralCode, setReferralCode] = useState('');
   const [eternalMembership, setEternalMembership] = useState<{ eternal_id: string; status: string } | null>(null);
+  const [paymentReferences, setPaymentReferences] = useState<Record<string, string>>({});
+  const [paymentStatuses, setPaymentStatuses] = useState<Record<string, string>>({});
+  const [savingPaymentFor, setSavingPaymentFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -78,11 +82,16 @@ export default function CustomerDashboardPage() {
     const fetchOrders = async () => {
       const { data } = await supabase
         .from('orders')
-        .select('id, order_id, total, order_status, created_at, payment_method')
+        .select('id, order_id, total, order_status, created_at, payment_method, payment_status')
         .eq('email', user.email)
         .order('created_at', { ascending: false })
         .limit(10);
       setOrders(data || []);
+      const { data: submissions } = await supabase.from('payment_submissions')
+        .select('order_id, status').eq('user_id', user.id);
+      const statuses: Record<string, string> = {};
+      (submissions || []).forEach((submission: any) => { statuses[submission.order_id] = submission.status; });
+      setPaymentStatuses(statuses);
       setLoadingOrders(false);
     };
     fetchOrders();
@@ -157,6 +166,28 @@ export default function CustomerDashboardPage() {
       return;
     }
     toast.success('Social media links saved');
+  };
+
+  const submitPaymentReference = async (orderId: string) => {
+    if (!user) return;
+    const reference = (paymentReferences[orderId] || '').trim();
+    if (reference.length < 4) {
+      toast.error('Enter a valid transaction ID.');
+      return;
+    }
+    setSavingPaymentFor(orderId);
+    const { error } = await supabase.from('payment_submissions').insert({
+      order_id: orderId,
+      user_id: user.id,
+      transaction_reference: reference,
+    });
+    setSavingPaymentFor(null);
+    if (error) {
+      toast.error(error.code === '23505' ? 'This transaction ID has already been submitted.' : 'Could not submit transaction ID', { description: error.message });
+      return;
+    }
+    setPaymentStatuses(previous => ({ ...previous, [orderId]: 'pending' }));
+    toast.success('Transaction ID submitted. Awaiting administrator verification.');
   };
 
   const handleSignOut = async () => {
@@ -443,6 +474,19 @@ export default function CustomerDashboardPage() {
                           </span>
                         </div>
                       </div>
+                      {order.payment_method === 'Lipa Namba' && order.payment_status !== 'paid' && (
+                        <div className="mt-3 rounded-xl border border-[#e8dfc6] bg-[#fffaf0] p-3">
+                          <p className="text-[10px] font-bold text-[#5f512d]">Lipa Namba · 58822674 · PETRO PETRO BETWERI</p>
+                          {paymentStatuses[order.id] ? (
+                            <p className="mt-1 text-[10px] font-semibold text-[#8a6a17]">Transaction ID submitted · {paymentStatuses[order.id] === 'verified' ? 'Verified' : paymentStatuses[order.id] === 'rejected' ? 'Rejected — contact support' : 'Awaiting verification'}</p>
+                          ) : (
+                            <form onSubmit={event => { event.preventDefault(); void submitPaymentReference(order.id); }} className="mt-2 flex flex-col gap-2 sm:flex-row">
+                              <input value={paymentReferences[order.id] || ''} onChange={event => setPaymentReferences(previous => ({ ...previous, [order.id]: event.target.value }))} placeholder="Enter mobile money transaction ID" className="min-w-0 flex-1 rounded-lg border border-[#e8dfc6] bg-white px-3 py-2 text-xs outline-none focus:border-[#1b4d3e]" />
+                              <button type="submit" disabled={savingPaymentFor === order.id} className="rounded-lg bg-[#1b4d3e] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">{savingPaymentFor === order.id ? 'Submitting…' : 'Submit ID'}</button>
+                            </form>
+                          )}
+                        </div>
+                      )}
                       <div className="flex items-center gap-2 mt-3">
                         <button
                           onClick={() => handleReorder(order)}
