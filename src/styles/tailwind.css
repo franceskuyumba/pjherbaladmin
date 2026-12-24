@@ -216,3 +216,61 @@
     @apply px-4 py-3.5 text-sm text-foreground;
   }
 }
+
+/* Responsive admin tables: convert wide tables into readable cards on small screens. */
+@media (max-width: 767px) {
+  main table.rt-cards {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  main table.rt-cards thead { display: none; }
+  main table.rt-cards tbody { display: block; width: 100%; }
+  main table.rt-cards tbody tr {
+    display: block;
+    margin: 0.625rem 0;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+  main table.rt-cards tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.5rem 0 !important;
+    border: 0 !important;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  main table.rt-cards tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 36%;
+    text-align: left;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  main table.rt-cards tbody td:first-child {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  main table.rt-cards tbody td:first-child::before,
+  main table.rt-cards tbody td[data-label=""]::before { display: none; }
+  main table.rt-cards tbody td button,
+  main table.rt-cards tbody td a {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
