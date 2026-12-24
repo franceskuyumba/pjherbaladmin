@@ -135,6 +135,7 @@ export default function CheckoutPage() {
           user_id: (await supabase.auth.getUser()).data.user?.id || null,
           referral_code: sessionStorage.getItem('pjh_ref_code') || null,
           referral_platform: sessionStorage.getItem('pjh_ref_platform') || null,
+          referral_visitor_id: sessionStorage.getItem('pjh_ref_visitor') || null,
           order_status: 'Pending',
           payment_status: 'pending',
           notes: form.notes || null,
