@@ -145,7 +145,7 @@ CREATE POLICY payment_submissions_insert_own ON public.payment_submissions
     AND verified_at IS NULL
     AND EXISTS (
       SELECT 1 FROM public.orders o
-      WHERE o.id = order_id
+      WHERE o.id = payment_submissions.order_id
         AND (o.user_id = (select auth.uid())
           OR lower(o.email) = lower(coalesce((select auth.jwt())->>'email','')))
         AND o.payment_method::text = 'Lipa Namba'
