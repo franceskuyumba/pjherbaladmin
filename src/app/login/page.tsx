@@ -60,8 +60,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="pj-motion-enter min-h-screen bg-gradient-to-br from-[#f7faf7] via-white to-[#f4f0df] flex flex-col">
-      <header className="bg-white border-b border-[#e8e4dc] px-4 py-3">
+    <div className="pj-motion-enter min-h-screen bg-[#f5f7f4] flex flex-col lg:flex-row">
+      <header className="bg-white border-b border-[#e8e4dc] px-4 py-3 lg:hidden">
         <div className="max-w-sm mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-[#555] hover:text-[#1b4d3e] transition-colors">
             <ArrowLeft size={16} />
@@ -72,8 +72,19 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-sm">
+      <aside className="relative hidden min-h-screen w-[46%] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123d2c] via-[#17613e] to-[#25804d] p-12 text-white lg:flex">
+        <div className="pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full border-[48px] border-white/5"/>
+        <div className="relative z-10 flex items-center gap-3"><AppLogo size={52}/><div><p className="text-sm font-extrabold tracking-wider">PJHERBAL CLINIC</p><p className="mt-1 text-[10px] uppercase tracking-[.2em] text-[#e2c878]">Natural Care · Better Life</p></div></div>
+        <div className="relative z-10 max-w-lg">
+          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#e2c878]">Your wellness store</span>
+          <h2 className="mt-6 text-4xl font-extrabold leading-tight xl:text-5xl">Good to see you again.</h2>
+          <p className="mt-4 max-w-md text-sm leading-7 text-white/75">Sign in to explore your account, manage orders and continue shopping with PJ Herbal Clinic.</p>
+          <div className="mt-8 flex flex-wrap gap-2 text-xs font-semibold text-white/85"><span className="rounded-full bg-white/10 px-3 py-2">Product discovery</span><span className="rounded-full bg-white/10 px-3 py-2">Order updates</span><span className="rounded-full bg-white/10 px-3 py-2">Customer account</span></div>
+        </div>
+        <p className="relative z-10 text-[10px] text-white/50">PJHERBAL CLINIC · SEGEREA BRANCH</p>
+      </aside>
+      <div className="flex-1 flex items-center justify-center px-4 py-10 lg:min-h-screen">
+        <div className="w-full max-w-sm lg:max-w-md">
           <div className="pj-motion-enter pj-motion-delay-1 text-center mb-8">
             <div className="flex justify-center mb-3">
               <AppLogo size={56} />
@@ -82,7 +93,7 @@ export default function LoginPage() {
             <p className="text-sm text-[#888] mt-1">Sign in to your PJHERBAL account</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="pj-motion-enter pj-motion-delay-2 rounded-2xl border border-white bg-white/90 p-6 shadow-[0_24px_70px_rgba(27,77,62,.12)] backdrop-blur-xl space-y-4">
+          <form onSubmit={handleSubmit} className="pj-motion-enter pj-motion-delay-2 rounded-2xl border border-[#e5ece6] bg-white p-6 shadow-[0_20px_60px_rgba(18,61,44,.10)] space-y-4 sm:p-8">
             <div>
               <label className="block text-xs font-semibold text-[#444] mb-1.5">
                 Email or Phone Number
