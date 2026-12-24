@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     default: 'PJHERBAL CLINIC | Herbal Wellness Products in Tanzania',
     template: '%s | PJHERBAL CLINIC',
   },
-  description: 'Premium herbal remedies and wellness products from PJHERBAL CLINIC Segerea Branch, Dar es Salaam. Free delivery across Tanzania. Shop Men\'s Health, Women\'s Wellness, Weight Management, and more.',
+  description: 'Shop PJHERBAL CLINIC online in Segerea, Dar es Salaam. Browse herbal wellness products, view product information, and contact our team for assistance across Tanzania.',
   keywords: ['herbal remedies', 'natural wellness', 'Tanzania', 'Dar es Salaam', 'PJHERBAL', 'herbal clinic', 'men health', 'women wellness'],
   openGraph: {
     type: 'website',
