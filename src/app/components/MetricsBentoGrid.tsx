@@ -30,9 +30,9 @@ export default function MetricsBentoGrid() {
   const growthTrend = calcTrend(kpiData.monthlyGrowth.value, kpiData.monthlyGrowth.prev);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
+    <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
       {/* Hero: Total Revenue — spans 2 cols on xl+ */}
-      <div className="sm:col-span-2 lg:col-span-2 xl:col-span-2 2xl:col-span-2">
+      <div className="min-[400px]:col-span-2 lg:col-span-2 xl:col-span-2 2xl:col-span-2">
         <MetricCard
           id="kpi-revenue"
           label="Total Revenue"
