@@ -1,10 +1,12 @@
+import { SPECIALIST_WHATSAPP_URL, SPECIALIST_WHATSAPP_NUMBER } from '@/lib/contact';
+
 export default function WhatsAppContactButton() {
   return (
     <a
-      href="https://wa.me/255763963644?text=Hello%20PJHERBAL%20CLINIC%2C%20I%20need%20assistance."
+      href={SPECIALIST_WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Contact customer care on WhatsApp at +255 763 963 644"
+      aria-label={`Contact PJ Herbal specialist on WhatsApp at +${SPECIALIST_WHATSAPP_NUMBER}`}
       title="Contact customer care on WhatsApp"
       className="whatsapp-contact-button"
     >
