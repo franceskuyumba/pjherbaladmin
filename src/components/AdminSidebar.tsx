@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   Package,
   Users,
+  ShieldCheck,
   Megaphone,
   Settings,
   ChevronLeft,
@@ -28,6 +29,7 @@ const navGroups = [
     items: [
       { id: 'nav-dashboard', label: 'Dashboard', href: '/overview-dashboard', icon: LayoutDashboard },
       { id: 'nav-orders', label: 'Orders', href: '/orders-management', icon: ShoppingCart },
+      { id: 'nav-verification', label: 'Verification Centre', href: '/admin/member-verification', icon: ShieldCheck },
       { id: 'nav-products', label: 'Products', href: '/admin/products', icon: Package },
       { id: 'nav-inventory', label: 'Inventory', href: '/admin/inventory', icon: Boxes },
       { id: 'nav-pos', label: 'POS', href: '/admin/pos', icon: Monitor },
