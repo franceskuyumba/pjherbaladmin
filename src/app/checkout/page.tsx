@@ -130,8 +130,9 @@ export default function CheckoutPage() {
           subtotal,
           delivery_fee: 0,
           total,
-          payment_method: 'M-Pesa', // DB enum default; cash is tracked via payment_status
+          payment_method: paymentMethod === 'cash' ? 'cash' : 'Lipa Namba',
           payment_ref: paymentMethod === 'cash' ? 'CASH_PENDING' : null,
+          user_id: (await supabase.auth.getUser()).data.user?.id || null,
           order_status: 'Pending',
           payment_status: 'pending',
           notes: form.notes || null,
@@ -317,6 +318,14 @@ export default function CheckoutPage() {
                     <p className="text-xs text-[#1b4d3e] font-medium leading-relaxed">
                       <strong>Cash Payment:</strong> Your order will be placed with PENDING status. Our team will contact you within 24 hours to confirm delivery details and collect payment on delivery or at our Segerea Branch.
                     </p>
+                  </div>
+                )}
+                {paymentMethod === 'lipa_namba' && (
+                  <div className="mt-4 rounded-xl border border-[#d4af37]/40 bg-[#fffaf0] p-4">
+                    <p className="text-xs font-bold text-[#1b4d3e]">Lipa Namba payment details</p>
+                    <p className="mt-2 text-2xl font-extrabold tracking-wider text-[#1b4d3e]">58822674</p>
+                    <p className="mt-1 text-xs font-semibold text-[#6b5a28]">Account name: PETRO PETRO BETWERI</p>
+                    <p className="mt-2 text-xs leading-5 text-[#665b3e]">Complete payment using your mobile money service. After placing the order, sign in to your customer account and submit the transaction ID. Your order remains pending until an administrator verifies it.</p>
                   </div>
                 )}
               </div>
