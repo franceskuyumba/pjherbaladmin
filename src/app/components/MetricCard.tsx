@@ -63,15 +63,15 @@ export default function MetricCard({ id, label, value, subValue, trend, icon, va
   const descColor = isHero ? 'text-primary-foreground/60' : 'text-muted-foreground';
 
   return (
-    <div className={`h-full rounded-xl border p-5 transition-all duration-200 ${styles.card}`}>
+    <div className={`group relative h-full overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-0.5 ${styles.card}`}>
       <div className="flex items-start justify-between mb-3">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${labelColor}`}>{label}</p>
-        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${styles.iconBg}`}>
+        <p className={`text-[10px] font-bold uppercase tracking-[0.14em] ${labelColor}`}>{label}</p>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ring-1 ring-black/[0.025] flex-shrink-0 ${styles.iconBg}`}>
           <Icon size={18} className={styles.iconColor} />
         </div>
       </div>
 
-      <p className={`font-tabular font-bold leading-none mb-1 ${isHero ? 'text-3xl' : 'text-2xl'} ${styles.valueColor}`}>
+      <p className={`font-tabular font-bold leading-none mb-1 ${isHero ? 'text-3xl sm:text-[34px]' : 'text-2xl sm:text-[28px]'} ${styles.valueColor}`}>
         {value}
       </p>
 
