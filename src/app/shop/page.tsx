@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import MobileBottomNav from '@/components/MobileBottomNav';
+import { SUPPLEMENT_CATEGORIES, getSupplementPlacements } from '@/lib/supplement-categories';
 
 interface Product {
   id: string;
@@ -102,6 +103,7 @@ function ShopContent() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category') || 'all');
+  const [subcategoryFilter, setSubcategoryFilter] = useState(searchParams.get('subcategory') || 'all');
   const [sortBy, setSortBy] = useState('newest');
   const [priceRange, setPriceRange] = useState(0);
   const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'in_stock' | 'out_of_stock'>('all');
@@ -154,7 +156,8 @@ function ShopContent() {
 
   const filtered = useMemo(() => {
     let data = [...products];
-    if (categoryFilter !== 'all') data = data.filter(p => p.category === categoryFilter);
+    if (categoryFilter !== 'all') data = data.filter(p => getSupplementPlacements(p.name).some(placement => placement.categoryId === categoryFilter));
+    if (subcategoryFilter !== 'all') data = data.filter(p => getSupplementPlacements(p.name).some(placement => placement.subcategoryId === subcategoryFilter));
     if (search.trim()) {
       const q = search.toLowerCase();
       data = data.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
@@ -173,16 +176,18 @@ function ShopContent() {
       default: break;
     }
     return data;
-  }, [products, search, categoryFilter, sortBy, priceRange, availabilityFilter]);
+  }, [products, search, categoryFilter, subcategoryFilter, sortBy, priceRange, availabilityFilter]);
 
   const activeFilterCount = [
     categoryFilter !== 'all',
+    subcategoryFilter !== 'all',
     priceRange > 0,
     availabilityFilter !== 'all',
   ].filter(Boolean).length;
 
   const clearFilters = () => {
     setCategoryFilter('all');
+    setSubcategoryFilter('all');
     setPriceRange(0);
     setAvailabilityFilter('all');
     setSortBy('newest');
@@ -260,31 +265,31 @@ function ShopContent() {
         </div>
       </div>
 
-      {/* Category Slider */}
-      <div className="bg-white border-b border-[#e8e4dc] px-4 py-3">
-        <div className="max-w-7xl mx-auto flex gap-2 overflow-x-auto scrollbar-thin pb-1">
-          <button
-            onClick={() => setCategoryFilter('all')}
-            className={`flex-shrink-0 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors ${
-              categoryFilter === 'all' ? 'bg-[#1b4d3e] text-white' : 'bg-[#f0f0f0] text-[#555] hover:bg-[#e8e8e8]'
-            }`}
-          >
-            All Products
-          </button>
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setCategoryFilter(cat)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors ${
-                categoryFilter === cat ? 'bg-[#1b4d3e] text-white' : 'bg-[#f0f0f0] text-[#555] hover:bg-[#e8e8e8]'
-              }`}
-            >
-              <span className="text-[9px] font-bold">{CATEGORY_ICONS[cat]}</span>
-              {cat}
-            </button>
-          ))}
+      {/* Seven storefront departments and their 27 subcategories */}
+      <section className="border-b border-[#e8e4dc] bg-white px-3 py-4 sm:px-4">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4e9f3d]">Shop by wellness category</p><h2 className="mt-1 text-sm font-extrabold text-[#1b4d3e] sm:text-base">Explore all 27 categories</h2></div>
+            <button onClick={() => { setCategoryFilter('all'); setSubcategoryFilter('all'); }} className="text-[11px] font-bold text-[#1b4d3e] underline">View all</button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {SUPPLEMENT_CATEGORIES.map(category => (
+              <div key={category.id} className={`rounded-xl border p-2.5 transition-all ${categoryFilter === category.id ? 'border-[#1b4d3e] bg-[#f0f7f4] shadow-sm' : 'border-[#e8e4dc] bg-[#fbfcfa]'}`}>
+                <button onClick={() => { setCategoryFilter(categoryFilter === category.id ? 'all' : category.id); setSubcategoryFilter('all'); }} className="flex min-h-[46px] w-full items-center gap-2 text-left">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1b4d3e] text-xs font-extrabold text-white">{category.code}</span>
+                  <span className="min-w-0"><span className="block text-[11px] font-extrabold leading-tight text-[#1b4d3e]">{category.name}</span><span className="mt-0.5 block text-[9px] text-[#829087]">{category.english}</span></span>
+                </button>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {category.subcategories.map(sub => (
+                    <button key={sub.id} onClick={() => { setCategoryFilter(category.id); setSubcategoryFilter(sub.id); }} className={`rounded-full border px-2 py-1 text-left text-[9px] font-semibold leading-tight ${subcategoryFilter === sub.id ? 'border-[#1b4d3e] bg-[#1b4d3e] text-white' : 'border-[#e0e8e1] bg-white text-[#526258]'}`}>{sub.name}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          {(categoryFilter !== 'all' || subcategoryFilter !== 'all') && <p className="mt-3 text-[10px] text-[#718278]">Showing products assigned to the selected category. A product may appear in more than one relevant category.</p>}
         </div>
-      </div>
+      </section>
 
       <div className="max-w-7xl mx-auto px-4 py-5">
         {/* Desktop Filters + Sort Bar */}
@@ -388,7 +393,7 @@ function ShopContent() {
         ) : (
           <>
             <p className="hidden md:block text-xs text-[#888] mb-4">
-              {filtered.length} product{filtered.length !== 1 ? 's' : ''} {categoryFilter !== 'all' ? `in ${categoryFilter}` : 'available'}
+              {filtered.length} product{filtered.length !== 1 ? 's' : ''} {categoryFilter !== 'all' ? `in ${SUPPLEMENT_CATEGORIES.find(c => c.id === categoryFilter)?.name || 'selected category'}` : 'available'}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {filtered.map(product => (
