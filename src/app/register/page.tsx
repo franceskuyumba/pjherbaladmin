@@ -15,7 +15,7 @@ const SOCIAL_FIELDS = [
 export default function RegisterPage() {
   const { signUp } = useAuth();
   const [form, setForm] = useState({
-    fullName: '', email: '', phone: '', tiktokUrl: '', facebookUrl: '', instagramUrl: '',
+    fullName: '', email: '', phone: '', tiktokUrl: '', facebookUrl: '', instagramUrl: '', eternalId: '',
     password: '', confirmPassword: '',
   });
   const [showPw, setShowPw] = useState(false);
@@ -46,6 +46,7 @@ export default function RegisterPage() {
         tiktokUrl: form.tiktokUrl,
         facebookUrl: form.facebookUrl,
         instagramUrl: form.instagramUrl,
+        eternalId: form.eternalId,
       });
       setSuccess(true);
     } catch (err: any) {
@@ -105,8 +106,13 @@ export default function RegisterPage() {
               <input name="email" type="email" value={form.email} onChange={handleChange} required placeholder="your@email.com" className="w-full px-3.5 py-2.5 rounded-lg border border-[#e0e0e0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30 focus:border-[#1b4d3e]" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#444] mb-1.5">Phone Number</label>
-              <input name="phone" value={form.phone} onChange={handleChange} placeholder="+255 7XX XXX XXX" className="w-full px-3.5 py-2.5 rounded-lg border border-[#e0e0e0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30 focus:border-[#1b4d3e]" />
+              <label className="block text-xs font-semibold text-[#444] mb-1.5">Phone Number *</label>
+              <input name="phone" value={form.phone} onChange={handleChange} required placeholder="+255 7XX XXX XXX" className="w-full px-3.5 py-2.5 rounded-lg border border-[#e0e0e0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30 focus:border-[#1b4d3e]" />
+            </div>
+            <div className="rounded-xl border border-[#d9e9dd] bg-[#f5faf6] p-3">
+              <label htmlFor="eternalId" className="mb-1 block text-xs font-bold text-[#1b4d3e]">Eternal ID (Eternal Branch Segerea members only)</label>
+              <input id="eternalId" name="eternalId" value={form.eternalId} onChange={handleChange} placeholder="Enter your existing Eternal ID" className="w-full rounded-lg border border-[#dce7df] bg-white px-3.5 py-2.5 text-sm focus:border-[#1b4d3e] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/20" />
+              <p className="mt-1 text-[10px] leading-4 text-[#718278]">Your ID will be submitted for administrator verification before Eternal membership is activated.</p>
             </div>
             <fieldset className="space-y-3 rounded-xl border border-[#e8e4dc] p-3">
               <legend className="px-1 text-xs font-semibold text-[#444]">Social media links (optional)</legend>
