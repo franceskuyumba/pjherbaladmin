@@ -637,16 +637,18 @@ export default function CustomerDashboardPage() {
                 ))}
               </div>
 
-              <div className="flex gap-2">
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`Shop natural herbal products at PJHERBAL CLINIC! Use my link: ${referralLink}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:opacity-90 transition-opacity"
-                >
-                  <MessageCircle size={13} /> Share on WhatsApp
-                </a>
-              </div>
+              {eternalMembership?.status === 'verified' && (
+                <div className="flex gap-2">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`Shop natural herbal products at PJHERBAL CLINIC! Use my link: ${referralLink}&source=whatsapp`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:opacity-90 transition-opacity"
+                  >
+                    <MessageCircle size={13} /> Share on WhatsApp
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
