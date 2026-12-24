@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import AdminSidebar from './AdminSidebar';
 import AdminTopbar from './AdminTopbar';
+import ResponsiveAdminTables from './ResponsiveAdminTables';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -24,7 +25,8 @@ export default function AdminLayout({ children, currentPath = '/' }: AdminLayout
           mobileMenuOpen={mobileMenuOpen}
           onMenuClick={() => setMobileMenuOpen(open => !open)}
         />
-        <main className="flex-1 overflow-y-auto scrollbar-thin">
+        <main className="flex-1 min-w-0 overflow-y-auto scrollbar-thin">
+          <ResponsiveAdminTables />
           <div className="w-full max-w-screen-2xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 2xl:px-10 py-4 sm:py-6">
             {children}
           </div>
