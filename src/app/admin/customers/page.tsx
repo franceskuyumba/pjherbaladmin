@@ -46,83 +46,63 @@ export default function AdminCustomersPage() {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('customer, phone, email, region, district, total, created_at')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      const { data: profiles, error: profilesError } = await supabase
-        .from('user_profiles')
-        .select('id, full_name, email, phone, tiktok_url, facebook_url, instagram_url');
-
-      if (profilesError) throw profilesError;
-
-      const { data: admins, error: adminsError } = await supabase
-        .from('admin_users')
-        .select('auth_user_id');
-      if (adminsError) throw adminsError;
-      const adminIds = new Set((admins || []).map(admin => admin.auth_user_id).filter(Boolean));
+      const [customerResult, orderResult] = await Promise.all([
+        supabase.from('customers')
+          .select('id, full_name, email, phone, region, district, total_orders, total_spent, created_at')
+          .order('created_at', { ascending: false }),
+        supabase.from('orders')
+          .select('customer, phone, email, region, district, total, created_at')
+          .order('created_at', { ascending: false }),
+      ]);
+      if (customerResult.error) throw customerResult.error;
+      if (orderResult.error) throw orderResult.error;
 
       const map = new Map<string, Customer>();
-      (data || []).forEach((row: any) => {
-        const key = row.phone || row.email;
-        if (map.has(key)) {
-          const existing = map.get(key)!;
+      (orderResult.data || []).forEach((row: any) => {
+        const key = row.phone || row.email || row.customer;
+        if (!key) return;
+        const existing = map.get(key);
+        if (existing) {
           existing.orderCount += 1;
-          existing.totalSpent += row.total || 0;
-          if (row.created_at > existing.lastOrderDate) {
-            existing.lastOrderDate = row.created_at;
-          }
+          existing.totalSpent += Number(row.total || 0);
+          if (row.created_at > existing.lastOrderDate) existing.lastOrderDate = row.created_at;
         } else {
           map.set(key, {
-            id: key,
-            profileId: null,
-            customer: row.customer,
-            phone: row.phone,
-            email: row.email,
-            region: row.region,
-            district: row.district,
-            orderCount: 1,
-            totalSpent: row.total || 0,
-            lastOrderDate: row.created_at,
-            tiktokUrl: null,
-            facebookUrl: null,
-            instagramUrl: null,
+            id: key, profileId: null, customer: row.customer || 'Customer',
+            phone: row.phone || '', email: row.email || null,
+            region: row.region || '', district: row.district || '',
+            orderCount: 1, totalSpent: Number(row.total || 0),
+            lastOrderDate: row.created_at || '',
+            tiktokUrl: null, facebookUrl: null, instagramUrl: null,
           });
         }
       });
 
-      (profiles || []).filter(profile => !adminIds.has(profile.id)).forEach(profile => {
-        const existing = Array.from(map.values()).find(customer =>
-          (profile.email && customer.email?.toLowerCase() === profile.email.toLowerCase()) ||
-          (profile.phone && customer.phone === profile.phone)
+      (customerResult.data || []).forEach((row: any) => {
+        const match = Array.from(map.values()).find(customer =>
+          (row.phone && customer.phone === row.phone) ||
+          (row.email && customer.email?.toLowerCase() === row.email.toLowerCase())
         );
-        if (existing) {
-          existing.tiktokUrl = profile.tiktok_url;
-          existing.facebookUrl = profile.facebook_url;
-          existing.instagramUrl = profile.instagram_url;
-          existing.profileId = profile.id;
-          return;
+        if (match) {
+          match.customer = row.full_name || match.customer;
+          match.email = row.email || match.email;
+          match.phone = row.phone || match.phone;
+          match.region = row.region || match.region;
+          match.district = row.district || match.district;
+          if (!match.orderCount) match.orderCount = Number(row.total_orders || 0);
+          if (!match.totalSpent) match.totalSpent = Number(row.total_spent || 0);
+        } else {
+          const key = row.phone || row.email || row.id;
+          map.set(key, {
+            id: row.id, profileId: null, customer: row.full_name || 'Customer',
+            phone: row.phone || '', email: row.email || null,
+            region: row.region || '', district: row.district || '',
+            orderCount: Number(row.total_orders || 0),
+            totalSpent: Number(row.total_spent || 0),
+            lastOrderDate: '',
+            tiktokUrl: null, facebookUrl: null, instagramUrl: null,
+          });
         }
-
-        const id = profile.phone || profile.email || profile.full_name;
-        map.set(id, {
-          id,
-          profileId: profile.id,
-          customer: profile.full_name || 'Customer',
-          phone: profile.phone || '',
-          email: profile.email,
-          region: '',
-          district: '',
-          orderCount: 0,
-          totalSpent: 0,
-          lastOrderDate: '',
-          tiktokUrl: profile.tiktok_url,
-          facebookUrl: profile.facebook_url,
-          instagramUrl: profile.instagram_url,
-        });
       });
 
       setCustomers(Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent));
@@ -410,44 +390,6 @@ export default function AdminCustomersPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 space-y-2 text-xs">
-                {([
-                  { label: 'TikTok', key: 'tiktokUrl' },
-                  { label: 'Facebook', key: 'facebookUrl' },
-                  { label: 'Instagram', key: 'instagramUrl' },
-                ] as const).map(({ label, key }) => {
-                  const url = socialDraft[key];
-                  const safeUrl = getSafeExternalUrl(url);
-                  return (
-                    <div key={label} className="space-y-1">
-                      <label htmlFor={`admin-${key}`} className="text-muted-foreground">{label}</label>
-                      <input
-                        id={`admin-${key}`}
-                        type="url"
-                        value={url}
-                        onChange={event => setSocialDraft(previous => ({ ...previous, [key]: event.target.value }))}
-                        disabled={!selectedCustomer.profileId}
-                        placeholder="Profile URL"
-                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs disabled:opacity-60"
-                      />
-                      {safeUrl ? (
-                        <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="block truncate font-semibold text-primary underline">
-                          Open {label} profile
-                        </a>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-              {selectedCustomer.profileId && (
-                <button
-                  onClick={saveCustomerSocialLinks}
-                  disabled={savingSocialLinks}
-                  className="mt-4 w-full rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground disabled:opacity-60"
-                >
-                  {savingSocialLinks ? 'Saving…' : 'Save social media links'}
-                </button>
-              )}
               <div className="flex gap-2 mt-5">
                 <a
                   href={whatsappLink(selectedCustomer.phone, selectedCustomer.customer)}
