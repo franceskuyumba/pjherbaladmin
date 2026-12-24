@@ -22,13 +22,18 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'PJHERBAL CLINIC – Segerea Branch | Natural Herbal Wellness Tanzania',
+  metadataBase: new URL('https://www.pjherbalclinic.online'),
+  title: {
+    default: 'PJHERBAL CLINIC | Herbal Wellness Products in Tanzania',
+    template: '%s | PJHERBAL CLINIC',
+  },
+  alternates: { canonical: '/' },
   description: 'Premium herbal remedies and wellness products from PJHERBAL CLINIC Segerea Branch, Dar es Salaam. Free delivery across Tanzania. Shop Men\'s Health, Women\'s Wellness, Weight Management, and more.',
   keywords: ['herbal remedies', 'natural wellness', 'Tanzania', 'Dar es Salaam', 'PJHERBAL', 'herbal clinic', 'men health', 'women wellness'],
   openGraph: {
     type: 'website',
     locale: 'en_TZ',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online',
+    url: 'https://www.pjherbalclinic.online',
     siteName: 'PJHERBAL CLINIC',
     title: 'PJHERBAL CLINIC – Natural Herbal Wellness Tanzania',
     description: 'Premium herbal remedies and wellness products from PJHERBAL CLINIC Segerea Branch, Dar es Salaam.',
