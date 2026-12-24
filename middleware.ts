@@ -94,11 +94,18 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isAdminRoute(pathname)) {
-    if (!user || !adminRecord || !adminRecord.is_active || !hasRoleAccess(adminRecord.role, pathname)) {
+    if (!user || !adminRecord || !adminRecord.is_active) {
       const destination = request.nextUrl.clone();
-      destination.pathname = user ? '/overview-dashboard' : '/admin-login';
-      if (user) destination.searchParams.set('error', 'insufficient_permissions');
-      else destination.searchParams.set('redirect', pathname);
+      destination.pathname = '/admin-login';
+      if (!user) destination.searchParams.set('redirect', pathname);
+      else destination.searchParams.set('error', 'admin_access_required');
+      return NextResponse.redirect(destination);
+    }
+
+    if (!hasRoleAccess(adminRecord.role, pathname)) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = hasRoleAccess(adminRecord.role, '/overview-dashboard') ? '/overview-dashboard' : '/admin-login';
+      destination.searchParams.set('error', 'insufficient_permissions');
       return NextResponse.redirect(destination);
     }
   }
