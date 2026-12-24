@@ -18,11 +18,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!data) {
     return {
-      title: 'Product Not Found | PJHERBAL CLINIC',
+      title: 'Product Not Found',
     };
   }
 
-  const title = `${data.name} | PJHERBAL CLINIC`;
+  const title = data.name;
   const description = data.description
     ? data.description.slice(0, 160)
     : `Buy ${data.name} – ${data.category} herbal supplement from PJHERBAL CLINIC. TZS ${Number(data.price).toLocaleString()}. Free delivery across Tanzania.`;
