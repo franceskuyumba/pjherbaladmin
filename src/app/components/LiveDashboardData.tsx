@@ -30,37 +30,44 @@ const dateLabel = (value: string) => new Date(value).toLocaleDateString('en-TZ',
   day: '2-digit', month: 'short', year: 'numeric',
 });
 
-const paid = (order: Order) => order.payment_status === 'paid' ||
-  ['Paid', 'Processing', 'Dispatched', 'Delivered'].includes(order.order_status);
+const paid = (order: Order) => order.payment_status === 'paid';
 
 export default function LiveDashboardData() {
   const supabase = useMemo(() => createClient(), []);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [customerCount, setCustomerCount] = useState<number | null>(null);
+  const [referralClickCount, setReferralClickCount] = useState<number | null>(null);
+  const [referralOrderCount, setReferralOrderCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [ordersResult, productsResult, customersResult] = await Promise.all([
+    const [ordersResult, productsResult, customersResult, referralClicksResult, referralOrdersResult] = await Promise.all([
       supabase.from('orders')
         .select('id, order_id, customer, total, payment_method, order_status, payment_status, created_at, order_items(product_name, quantity)')
         .order('created_at', { ascending: false })
         .limit(1000),
       supabase.from('products').select('id, stock_count, is_active'),
       supabase.from('customers').select('id', { count: 'exact', head: true }),
+      supabase.from('referral_clicks').select('id', { count: 'exact', head: true }),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).not('referral_code', 'is', null),
     ]);
 
     const problems: string[] = [];
     if (ordersResult.error) problems.push('Orders: ' + ordersResult.error.message);
     if (productsResult.error) problems.push('Products: ' + productsResult.error.message);
     if (customersResult.error) problems.push('Customers: ' + customersResult.error.message);
+    if (referralClicksResult.error) problems.push('Referral clicks: ' + referralClicksResult.error.message);
+    if (referralOrdersResult.error) problems.push('Referral orders: ' + referralOrdersResult.error.message);
 
     if (!ordersResult.error) setOrders((ordersResult.data || []) as Order[]);
     if (!productsResult.error) setProducts((productsResult.data || []) as Product[]);
     if (!customersResult.error) setCustomerCount(customersResult.count ?? 0);
+    if (!referralClicksResult.error) setReferralClickCount(referralClicksResult.count ?? 0);
+    if (!referralOrdersResult.error) setReferralOrderCount(referralOrdersResult.count ?? 0);
     setError(problems.join(' • '));
     setLoading(false);
   }, [supabase]);
@@ -100,6 +107,8 @@ export default function LiveDashboardData() {
     { label: 'Awaiting completion', value: stats.pending.toLocaleString(), detail: 'Pending, paid or processing', icon: Activity, tone: 'amber' },
     { label: 'Active customers', value: customerCount === null ? '—' : customerCount.toLocaleString(), detail: 'Customer records in Supabase', icon: Users, tone: 'violet' },
     { label: 'Low stock products', value: stats.lowStock.toLocaleString(), detail: 'Fewer than 10 units in stock', icon: Boxes, tone: 'rose' },
+    { label: 'Referral clicks', value: referralClickCount === null ? '—' : referralClickCount.toLocaleString(), detail: 'Recorded verified member link visits', icon: Activity, tone: 'blue' },
+    { label: 'Referral orders', value: referralOrderCount === null ? '—' : referralOrderCount.toLocaleString(), detail: 'Orders carrying referral attribution', icon: TrendingUp, tone: 'green' },
   ];
 
   return (
@@ -163,7 +172,7 @@ export default function LiveDashboardData() {
               ))}
             </div>
           )}
-          <p className="mt-3 text-[10px] text-slate-400">Revenue includes orders marked paid or completed. Cancelled and unpaid orders are excluded.</p>
+          <p className="mt-3 text-[10px] text-slate-400">Revenue includes only orders with payment_status = paid. Unpaid and cancelled orders are excluded.</p>
         </div>
 
         <div className="pj-motion-enter pj-motion-delay-3 pj-motion-card rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.04)] sm:p-5 xl:col-span-2">
@@ -182,7 +191,7 @@ export default function LiveDashboardData() {
 
       <section className="pj-motion-enter pj-motion-delay-3 overflow-hidden rounded-2xl border border-[#e7eee9] bg-white shadow-[0_5px_22px_rgba(20,65,45,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf2ee] px-4 py-4 sm:px-5">
-          <div><h2 className="text-sm font-bold text-[#1b4330] sm:text-base">Recent orders</h2><p className="mt-1 text-xs text-[#8a9b91]">Latest orders stored in your database</p></div>
+          <div><h2 className="text-sm font-bold text-[#1b4330] sm:text-base">Recent orders</h2><p className="mt-1 text-xs text-[#8a9b91]">Latest 1,000 orders stored in your database</p></div>
           <Link href="/orders-management" className="inline-flex items-center gap-1 text-xs font-bold text-[#1b4d3e] hover:underline">View all orders <ArrowRight size={13} /></Link>
         </div>
         {loading ? <div className="space-y-3 p-5">{[1, 2, 3].map(item => <div key={item} className="h-12 animate-pulse rounded-lg bg-slate-100" />)}</div> : orders.length === 0 ? (
