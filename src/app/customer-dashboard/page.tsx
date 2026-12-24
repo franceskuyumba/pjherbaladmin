@@ -63,6 +63,9 @@ export default function CustomerDashboardPage() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [socialLinks, setSocialLinks] = useState({ tiktok_url: '', facebook_url: '', instagram_url: '' });
   const [savingProfile, setSavingProfile] = useState(false);
+  const [customerId, setCustomerId] = useState<string | null>(null);
+  const [referralCode, setReferralCode] = useState('');
+  const [eternalMembership, setEternalMembership] = useState<{ eternal_id: string; status: string } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -107,37 +110,47 @@ export default function CustomerDashboardPage() {
   useEffect(() => {
     if (!user) return;
     const loadProfile = async () => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('tiktok_url, facebook_url, instagram_url')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (error) {
-        toast.error('Could not load social media links', { description: error.message });
+      const { data: customer, error: customerError } = await supabase
+        .from('customers').select('id, referral_code')
+        .eq('auth_user_id', user.id).maybeSingle();
+      if (customerError) {
+        toast.error('Could not load customer profile', { description: customerError.message });
         return;
       }
-      if (data) {
-        setSocialLinks({
-          tiktok_url: data.tiktok_url || '',
-          facebook_url: data.facebook_url || '',
-          instagram_url: data.instagram_url || '',
-        });
-      }
+      if (!customer) return;
+      setCustomerId(customer.id);
+      setReferralCode(customer.referral_code || '');
+      const [socialResult, eternalResult] = await Promise.all([
+        supabase.from('customer_social_profiles').select('tiktok_url, facebook_url, instagram_url')
+          .eq('auth_user_id', user.id).maybeSingle(),
+        supabase.from('eternal_memberships').select('eternal_id, status')
+          .eq('auth_user_id', user.id).maybeSingle(),
+      ]);
+      if (!socialResult.error && socialResult.data) setSocialLinks({
+        tiktok_url: socialResult.data.tiktok_url || '',
+        facebook_url: socialResult.data.facebook_url || '',
+        instagram_url: socialResult.data.instagram_url || '',
+      });
+      if (!eternalResult.error) setEternalMembership(eternalResult.data);
     };
-    loadProfile();
+    void loadProfile();
   }, [user, supabase]);
 
   const saveSocialLinks = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
     setSavingProfile(true);
-    const { error } = await supabase.from('user_profiles').upsert({
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
-      email: user.email || null,
-      phone: user.user_metadata?.phone || null,
+    if (!customerId) {
+      setSavingProfile(false);
+      toast.error('Customer profile is not ready yet. Please sign out and sign in again.');
+      return;
+    }
+    const { error } = await supabase.from('customer_social_profiles').upsert({
+      customer_id: customerId,
+      auth_user_id: user.id,
       ...socialLinks,
-    });
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'auth_user_id' });
     setSavingProfile(false);
     if (error) {
       toast.error('Could not save social media links', { description: error.message });
@@ -275,7 +288,7 @@ export default function CustomerDashboardPage() {
     } catch {}
   };
 
-  const referralLink = user ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://pjherbalad2363.builtwithrocket.new'}/register?ref=${user.id.slice(0, 8)}` : '';
+  const referralLink = user && referralCode ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(referralCode)}` : '';
 
   const copyReferral = () => {
     if (!referralLink) return;
@@ -331,8 +344,8 @@ export default function CustomerDashboardPage() {
             <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
               <p className="text-[9px] font-bold uppercase tracking-[.16em] text-white/65">Membership</p>
               <p className="mt-1 text-sm font-bold">PJ Herbal Member</p>
-              {Boolean(user.user_metadata?.eternal_id || user.user_metadata?.eternalId) && (
-                <p className="mt-1 text-[11px] font-semibold text-[#ffe08a]">Eternal ID: {user.user_metadata?.eternal_id || user.user_metadata?.eternalId}</p>
+              {eternalMembership && (
+                <p className="mt-1 text-[11px] font-semibold text-[#ffe08a]">Eternal ID: {eternalMembership.eternal_id} · {eternalMembership.status === 'verified' ? 'Verified' : 'Pending verification'}</p>
               )}
             </div>
           </div>
