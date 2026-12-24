@@ -44,7 +44,7 @@ export default function AdminLoginForm() {
   };
 
   return (
-    <div className="slide-up">
+    <div className="pj-motion-enter">
       {/* Mobile Logo */}
       <div className="flex items-center gap-3 mb-8 lg:hidden">
         <AppLogo size={36} />
@@ -55,7 +55,7 @@ export default function AdminLoginForm() {
       </div>
 
       {/* Heading */}
-      <div className="mb-7">
+      <div className="pj-motion-enter pj-motion-delay-1 mb-7">
         <h1 className="text-2xl font-bold text-foreground">Sign in to Admin</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Enter your credentials to access the management dashboard.
@@ -70,7 +70,7 @@ export default function AdminLoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="pj-motion-enter pj-motion-delay-2 space-y-4" noValidate>
         {/* Email */}
         <div>
           <label htmlFor="login-email" className="block text-sm font-semibold text-foreground mb-1.5">
