@@ -23,16 +23,6 @@ interface Customer {
   instagramUrl: string | null;
 }
 
-function getSafeExternalUrl(value: string | null) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function AdminCustomersPage() {
   const supabase = createClient();
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -40,8 +30,6 @@ export default function AdminCustomersPage() {
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState('all');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const [socialDraft, setSocialDraft] = useState({ tiktokUrl: '', facebookUrl: '', instagramUrl: '' });
-  const [savingSocialLinks, setSavingSocialLinks] = useState(false);
 
   const fetchCustomers = async () => {
     setLoading(true);
@@ -139,44 +127,7 @@ export default function AdminCustomersPage() {
   const totalRevenue = customers.reduce((s, c) => s + c.totalSpent, 0);
   const totalOrders = customers.reduce((s, c) => s + c.orderCount, 0);
 
-  const openCustomerDetails = (customer: Customer) => {
-    setSelectedCustomer(customer);
-    setSocialDraft({
-      tiktokUrl: customer.tiktokUrl || '',
-      facebookUrl: customer.facebookUrl || '',
-      instagramUrl: customer.instagramUrl || '',
-    });
-  };
-
-  const saveCustomerSocialLinks = async () => {
-    if (!selectedCustomer?.profileId) return;
-    setSavingSocialLinks(true);
-    const { error } = await supabase
-      .from('user_profiles')
-      .update({
-        tiktok_url: socialDraft.tiktokUrl || null,
-        facebook_url: socialDraft.facebookUrl || null,
-        instagram_url: socialDraft.instagramUrl || null,
-      })
-      .eq('id', selectedCustomer.profileId);
-    setSavingSocialLinks(false);
-    if (error) {
-      toast.error('Failed to save social media links', { description: error.message });
-      return;
-    }
-
-    const updatedCustomer = {
-      ...selectedCustomer,
-      tiktokUrl: socialDraft.tiktokUrl || null,
-      facebookUrl: socialDraft.facebookUrl || null,
-      instagramUrl: socialDraft.instagramUrl || null,
-    };
-    setSelectedCustomer(updatedCustomer);
-    setCustomers(previous => previous.map(customer =>
-      customer.id === updatedCustomer.id ? updatedCustomer : customer
-    ));
-    toast.success('Social media links saved');
-  };
+  const openCustomerDetails = (customer: Customer) => setSelectedCustomer(customer);
 
   const whatsappLink = (phone: string, name: string) => {
     const num = phone.replace(/\D/g, '');
