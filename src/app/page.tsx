@@ -60,13 +60,13 @@ const PROMO_BANNERS = [
 ];
 
 const CATEGORIES = [
-  { name: "Men\'s Health", icon: 'MH', href: "/shop?category=Men%27s+Health" },
-  { name: "Weight Mgmt", icon: 'WM', href: "/shop?category=Weight+Management" },
-  { name: "Energy", icon: 'EN', href: "/shop?category=Energy+%26+Immunity" },
-  { name: "Women\'s", icon: 'WW', href: "/shop?category=Women%27s+Wellness" },
-  { name: "Brain", icon: 'BF', href: "/shop?category=Brain+%26+Focus" },
-  { name: "Detox", icon: 'DD', href: "/shop?category=Detox+%26+Digestion" },
-  { name: "All", icon: 'ALL', href: "/shop" },
+  { name: "Mifupa & Viungo", icon: 'A', href: "/shop?category=bone-joints-body" },
+  { name: "Moyo & Damu", icon: 'B', href: "/shop?category=heart-blood" },
+  { name: "Ubongo & Akili", icon: 'C', href: "/shop?category=brain-mind" },
+  { name: "Tumbo, Ini & Figo", icon: 'D', href: "/shop?category=digestive-liver-kidney" },
+  { name: "Kinga & Nguvu", icon: 'E', href: "/shop?category=immunity-energy-respiratory" },
+  { name: "Urembo & Macho", icon: 'F', href: "/shop?category=beauty-eyes-weight" },
+  { name: "Uzazi & Afya", icon: 'G', href: "/shop?category=reproductive-health" },
 ];
 
 export default function HomePage() {
