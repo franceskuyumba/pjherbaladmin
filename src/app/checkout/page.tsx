@@ -133,6 +133,8 @@ export default function CheckoutPage() {
           payment_method: paymentMethod === 'cash' ? 'cash' : 'Lipa Namba',
           payment_ref: paymentMethod === 'cash' ? 'CASH_PENDING' : null,
           user_id: (await supabase.auth.getUser()).data.user?.id || null,
+          referral_code: sessionStorage.getItem('pjh_ref_code') || null,
+          referral_platform: sessionStorage.getItem('pjh_ref_platform') || null,
           order_status: 'Pending',
           payment_status: 'pending',
           notes: form.notes || null,
