@@ -70,6 +70,8 @@ export default function CustomerDashboardPage() {
   const [paymentReferences, setPaymentReferences] = useState<Record<string, string>>({});
   const [paymentStatuses, setPaymentStatuses] = useState<Record<string, string>>({});
   const [savingPaymentFor, setSavingPaymentFor] = useState<string | null>(null);
+  const [referralClicks, setReferralClicks] = useState(0);
+  const [referralConversions, setReferralConversions] = useState(0);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -129,6 +131,14 @@ export default function CustomerDashboardPage() {
       if (!customer) return;
       setCustomerId(customer.id);
       setReferralCode(customer.referral_code || '');
+      if (customer.referral_code) {
+        const [clickResult, conversionResult] = await Promise.all([
+          supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', customer.referral_code),
+          supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', customer.referral_code).eq('converted', true),
+        ]);
+        if (!clickResult.error) setReferralClicks(clickResult.count || 0);
+        if (!conversionResult.error) setReferralConversions(conversionResult.count || 0);
+      }
       const [socialResult, eternalResult] = await Promise.all([
         supabase.from('customer_social_profiles').select('tiktok_url, facebook_url, instagram_url')
           .eq('auth_user_id', user.id).maybeSingle(),
@@ -319,7 +329,13 @@ export default function CustomerDashboardPage() {
     } catch {}
   };
 
-  const referralLink = user && referralCode ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(referralCode)}` : '';
+  const referralLink = user && referralCode && eternalMembership?.status === 'verified' ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(referralCode)}` : '';
+
+  const copyReferralFor = (platform: 'facebook' | 'instagram' | 'tiktok') => {
+    if (!referralLink) return;
+    const url = `${referralLink}&source=${platform}`;
+    navigator.clipboard.writeText(url).then(() => toast.success(`${platform} tracking link copied`));
+  };
 
   const copyReferral = () => {
     if (!referralLink) return;
@@ -578,21 +594,34 @@ export default function CustomerDashboardPage() {
                 <p className="text-xs text-[#888] mt-1">Share your unique link. When a friend registers and orders, you both benefit!</p>
               </div>
 
-              <div className="bg-[#f0f7f4] border border-[#1b4d3e]/20 rounded-xl p-4">
-                <p className="text-[10px] text-[#888] font-semibold uppercase tracking-wide mb-2">Your Referral Link</p>
-                <div className="flex items-center gap-2">
-                  <p className="flex-1 text-[10px] text-[#1b4d3e] font-mono bg-white border border-[#e8e4dc] rounded-lg px-3 py-2 truncate">{referralLink}</p>
-                  <button
-                    onClick={copyReferral}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold transition-all ${
-                      referralCopied ? 'bg-green-500 text-white' : 'bg-[#1b4d3e] text-white hover:bg-[#4e9f3d]'
-                    }`}
-                  >
-                    {referralCopied ? <Check size={11} /> : <Copy size={11} />}
-                    {referralCopied ? 'Copied!' : 'Copy'}
-                  </button>
+              {eternalMembership?.status === 'verified' ? (
+                <>
+                  <div className="bg-[#f0f7f4] border border-[#1b4d3e]/20 rounded-xl p-4">
+                    <p className="text-[10px] text-[#888] font-semibold uppercase tracking-wide mb-2">Your verified Eternal referral link</p>
+                    <div className="flex items-center gap-2">
+                      <p className="flex-1 text-[10px] text-[#1b4d3e] font-mono bg-white border border-[#e8e4dc] rounded-lg px-3 py-2 truncate">{referralLink}</p>
+                      <button onClick={copyReferral} className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold ${referralCopied ? 'bg-green-500 text-white' : 'bg-[#1b4d3e] text-white'}`}>
+                        {referralCopied ? <Check size={11} /> : <Copy size={11} />}{referralCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {(['facebook','instagram','tiktok'] as const).map(platform => (
+                        <button key={platform} onClick={() => copyReferralFor(platform)} className="rounded-lg border border-[#dce9df] bg-white px-2 py-2 text-[10px] font-bold capitalize text-[#1b4d3e] hover:border-[#1b4d3e]">Copy {platform} link</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3 text-center"><p className="text-[10px] text-[#888]">Tracked clicks</p><p className="mt-1 text-xl font-extrabold text-[#1b4d3e]">{referralClicks}</p></div>
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3 text-center"><p className="text-[10px] text-[#888]">Attributed orders</p><p className="mt-1 text-xl font-extrabold text-[#1b4d3e]">{referralConversions}</p></div>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl border border-[#e8e4dc] bg-[#fafaf8] p-4 text-center">
+                  <p className="text-xs font-bold text-[#1b4d3e]">Eternal membership required</p>
+                  <p className="mt-1 text-[11px] text-[#888]">Submit your Eternal ID during registration and wait for administrator verification to activate your tracked referral links.</p>
                 </div>
-              </div>
+              )}
+
 
               <div className="grid grid-cols-3 gap-3 text-center">
                 {[
