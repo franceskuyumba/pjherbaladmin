@@ -1,37 +1,36 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { createClient } from '@/lib/supabase/server';
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://pjherbalad2363.builtwithrocket.new';
+const SITE_URL = 'https://www.pjherbalclinic.online';
 
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: `${baseUrl}/shop`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    { url: SITE_URL, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}/shop`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/privacy-policy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   try {
     const supabase = await createClient();
-
-    const [{ data: products }, { data: posts }] = await Promise.all([
+    const [{ data: products, error: productsError }, { data: posts, error: postsError }] = await Promise.all([
       supabase.from('products').select('slug, updated_at').eq('is_active', true),
       supabase.from('blog_posts').select('slug, published_at').eq('status', 'published'),
     ]);
 
-    const productRoutes: MetadataRoute.Sitemap = (products || []).map(p => ({
-      url: `${baseUrl}/product/${p.slug}`,
-      lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
+    const productRoutes: MetadataRoute.Sitemap = productsError ? [] : (products || []).filter(p => p.slug).map(p => ({
+      url: `${SITE_URL}/product/${encodeURIComponent(p.slug)}`,
+      lastModified: p.updated_at ? new Date(p.updated_at) : now,
       changeFrequency: 'weekly',
       priority: 0.8,
     }));
-
-    const blogRoutes: MetadataRoute.Sitemap = (posts || []).map(p => ({
-      url: `${baseUrl}/blog/${p.slug}`,
-      lastModified: p.published_at ? new Date(p.published_at) : new Date(),
+    const blogRoutes: MetadataRoute.Sitemap = postsError ? [] : (posts || []).filter(p => p.slug).map(p => ({
+      url: `${SITE_URL}/blog/${encodeURIComponent(p.slug)}`,
+      lastModified: p.published_at ? new Date(p.published_at) : now,
       changeFrequency: 'monthly',
       priority: 0.7,
     }));
