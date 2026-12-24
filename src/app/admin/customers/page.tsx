@@ -379,8 +379,6 @@ export default function AdminCustomersPage() {
               </table>
             </div>
           )}
-        </div>
-
         </section>
 
         {/* Customer Detail Modal */}
