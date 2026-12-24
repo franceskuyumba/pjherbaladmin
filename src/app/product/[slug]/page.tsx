@@ -27,11 +27,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? data.description.slice(0, 160)
     : `Buy ${data.name} – ${data.category} herbal supplement from PJHERBAL CLINIC. TZS ${Number(data.price).toLocaleString()}. Free delivery across Tanzania.`;
   const imageUrl = data.image_url || '/assets/images/app_logo.png';
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://pjherbalad2363.builtwithrocket.new';
+  const siteUrl = 'https://www.pjherbalclinic.online';
 
   return {
     title,
     description,
+    alternates: { canonical: `${siteUrl}/product/${encodeURIComponent(slug)}` },
     openGraph: {
       type: 'website',
       url: `${siteUrl}/product/${slug}`,
