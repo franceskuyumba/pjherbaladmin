@@ -159,3 +159,87 @@ CREATE POLICY payment_submissions_admin_manage ON public.payment_submissions
 GRANT SELECT, INSERT ON public.payment_submissions TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.eternal_memberships TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.customer_social_profiles TO authenticated;
+
+-- Keep social profile updates tied to the customer's own customer row.
+DROP POLICY IF EXISTS customer_social_profiles_update_own ON public.customer_social_profiles;
+CREATE POLICY customer_social_profiles_update_own ON public.customer_social_profiles
+FOR UPDATE TO authenticated USING (auth_user_id = (select auth.uid()))
+WITH CHECK (
+  auth_user_id = (select auth.uid())
+  AND EXISTS (SELECT 1 FROM public.customers c
+    WHERE c.id = customer_id AND c.auth_user_id = (select auth.uid()))
+);
+
+-- Create customer and optional Eternal/social records when an account is registered.
+CREATE OR REPLACE FUNCTION public.handle_new_pjherbal_customer()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_customer_id uuid;
+  v_name text;
+  v_phone text;
+  v_referral_code text;
+  v_eternal_id text;
+BEGIN
+  v_name := coalesce(nullif(trim(new.raw_user_meta_data->>'full_name'), ''), split_part(coalesce(new.email,''),'@',1), 'Customer');
+  v_phone := coalesce(nullif(trim(new.raw_user_meta_data->>'phone'), ''), 'Not provided');
+  v_referral_code := 'PJ' || upper(substr(replace(new.id::text, '-', ''), 1, 10));
+
+  INSERT INTO public.customers (auth_user_id, full_name, email, phone, referral_code)
+  VALUES (new.id, v_name, new.email, v_phone, v_referral_code)
+  ON CONFLICT (auth_user_id) DO UPDATE SET
+    full_name = EXCLUDED.full_name,
+    email = EXCLUDED.email,
+    phone = CASE WHEN EXCLUDED.phone <> 'Not provided' THEN EXCLUDED.phone ELSE customers.phone END,
+    updated_at = now()
+  RETURNING id INTO v_customer_id;
+
+  INSERT INTO public.customer_social_profiles (customer_id, auth_user_id, facebook_url, instagram_url, tiktok_url)
+  VALUES (v_customer_id, new.id,
+    nullif(trim(new.raw_user_meta_data->>'facebook_url'), ''),
+    nullif(trim(new.raw_user_meta_data->>'instagram_url'), ''),
+    nullif(trim(new.raw_user_meta_data->>'tiktok_url'), ''))
+  ON CONFLICT (auth_user_id) DO UPDATE SET
+    facebook_url = EXCLUDED.facebook_url, instagram_url = EXCLUDED.instagram_url,
+    tiktok_url = EXCLUDED.tiktok_url, updated_at = now();
+
+  v_eternal_id := nullif(trim(new.raw_user_meta_data->>'eternal_id'), '');
+  IF v_eternal_id IS NOT NULL THEN
+    INSERT INTO public.eternal_memberships (customer_id, auth_user_id, eternal_id)
+    VALUES (v_customer_id, new.id, v_eternal_id)
+    ON CONFLICT (auth_user_id) DO NOTHING;
+  END IF;
+  RETURN new;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.handle_new_pjherbal_customer() FROM PUBLIC;
+DROP TRIGGER IF EXISTS on_auth_user_created_pjherbal_customer ON auth.users;
+CREATE TRIGGER on_auth_user_created_pjherbal_customer
+AFTER INSERT ON auth.users FOR EACH ROW
+EXECUTE FUNCTION public.handle_new_pjherbal_customer();
+
+-- Admin verification updates the associated order only after explicit approval.
+CREATE OR REPLACE FUNCTION public.apply_payment_submission_verification()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NEW.status = 'verified' AND OLD.status IS DISTINCT FROM NEW.status THEN
+    UPDATE public.orders
+    SET payment_status = 'paid',
+        payment_ref = NEW.transaction_reference,
+        verified_by = NEW.verified_by,
+        verified_at = NEW.verified_at,
+        payment_confirmed_notes = coalesce(NEW.admin_notes, 'Lipa Namba transaction verified by administrator'),
+        order_status = CASE WHEN order_status = 'Pending' THEN 'Paid'::public.order_status_enum ELSE order_status END,
+        updated_at = now()
+    WHERE id = NEW.order_id AND payment_status::text = 'pending';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.apply_payment_submission_verification() FROM PUBLIC;
+DROP TRIGGER IF EXISTS payment_submission_verified_update_order ON public.payment_submissions;
+CREATE TRIGGER payment_submission_verified_update_order
+AFTER UPDATE OF status ON public.payment_submissions
+FOR EACH ROW EXECUTE FUNCTION public.apply_payment_submission_verification();
