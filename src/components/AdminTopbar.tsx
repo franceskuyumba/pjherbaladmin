@@ -25,11 +25,11 @@ export default function AdminTopbar({ mobileMenuOpen, onMenuClick }: AdminTopbar
   const unreadCount = notifications?.filter(n => n?.unread)?.length;
 
   return (
-    <header className="bg-card border-b border-border px-4 lg:px-6 h-14 flex items-center justify-between flex-shrink-0 z-30">
+    <header className="bg-white/95 backdrop-blur-xl border-b border-[#e7eee9] px-4 lg:px-7 h-16 flex items-center justify-between flex-shrink-0 z-30 shadow-[0_3px_18px_rgba(20,65,45,0.035)]">
       {/* Left: Mobile menu + breadcrumb */}
       <div className="flex items-center gap-3">
         <button
-          className="lg:hidden p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors duration-150"
+          className="lg:hidden p-1.5 rounded-lg hover:bg-[#f0f6f1] text-[#66786d] transition-colors duration-150"
           onClick={onMenuClick}
           aria-label={mobileMenuOpen ? 'Close admin navigation' : 'Open admin navigation'}
           aria-controls="admin-mobile-nav"
@@ -50,7 +50,7 @@ export default function AdminTopbar({ mobileMenuOpen, onMenuClick }: AdminTopbar
           <input
             type="text"
             placeholder="Search orders, products, customers… (⌘K)"
-            className="w-full pl-9 pr-4 py-2 text-sm bg-muted border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground transition-all duration-150"
+            className="w-full pl-9 pr-4 py-2 text-sm bg-[#f5f8f5] border border-[#e9f0eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground transition-all duration-150"
           />
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function AdminTopbar({ mobileMenuOpen, onMenuClick }: AdminTopbar
               <span className="text-[10px] font-bold text-primary-foreground">SA</span>
             </div>
             <div className="hidden sm:block text-left">
-              <p className="text-xs font-semibold text-foreground leading-tight">Super Admin</p>
+              <p className="text-xs font-bold text-[#183c2c] leading-tight">Super Admin</p>
             </div>
             <ChevronDown size={14} className="text-muted-foreground" />
           </button>
