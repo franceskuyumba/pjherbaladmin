@@ -80,7 +80,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className={`flex items-center gap-3 px-4 py-4 border-b border-border ${collapsed ? 'justify-center' : ''}`}>
+      <div className={`flex items-center gap-3 px-5 py-5 border-b border-[#edf2ee] ${collapsed ? 'justify-center' : ''}`}>
         <AppLogo size={36} />
         {!collapsed && (
           <div className="min-w-0">
@@ -91,11 +91,11 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
       </div>
 
       {/* Nav Groups */}
-      <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto scrollbar-thin">
+      <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto scrollbar-thin">
         {navGroups.map((group) => (
           <div key={`group-${group.label}`}>
             {!collapsed && (
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest px-3 mb-2">
+              <p className="text-[10px] font-bold text-[#91a198] uppercase tracking-[0.16em] px-3 mb-3">
                 {group.label}
               </p>
             )}
@@ -139,7 +139,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
 
       {/* Low Stock Alert */}
       {!collapsed && (
-        <div className="mx-3 mb-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+        <div className="mx-3 mb-3 p-3.5 bg-[#fff7f4] border border-[#fce4dc] rounded-2xl">
           <div className="flex items-center gap-2">
             <BadgeAlert size={14} className="text-red-600 flex-shrink-0" />
             <div className="min-w-0">
@@ -152,7 +152,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
 
       {/* View Storefront */}
       {!collapsed && (
-        <div className="px-3 pb-3">
+        <div className="px-3 pb-4">
           <Link
             href="/"
             target="_blank"
@@ -166,7 +166,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
       )}
 
       {/* User + Collapse */}
-      <div className={`border-t border-border px-3 py-3 flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
+      <div className={`border-t border-[#edf2ee] px-3 py-4 flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
         {!collapsed && (
           <>
             <div className="w-8 h-8 rounded-full gradient-emerald flex items-center justify-center flex-shrink-0">
@@ -200,7 +200,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
     <>
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col bg-card border-r border-border sidebar-transition flex-shrink-0 shadow-sidebar ${collapsed ? 'w-16' : 'w-60'}`}
+        className={`hidden lg:flex flex-col bg-white border-r border-[#e7eee9] sidebar-transition flex-shrink-0 shadow-[8px_0_30px_rgba(20,65,45,0.04)] ${collapsed ? 'w-[76px]' : 'w-[268px]'}`}
         style={{ willChange: 'width' }}
       >
         <SidebarContent />
@@ -218,7 +218,7 @@ export default function AdminSidebar({ currentPath = '/', mobileOpen, onMobileCl
       <aside
         id="admin-mobile-nav"
         aria-label="Admin navigation"
-        className={`fixed top-0 left-0 h-full w-64 bg-card border-r border-border z-50 lg:hidden sidebar-transition flex flex-col shadow-modal ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed top-0 left-0 h-full w-[280px] bg-white border-r border-[#e7eee9] z-50 lg:hidden sidebar-transition flex flex-col shadow-2xl ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <SidebarContent />
       </aside>
