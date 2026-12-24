@@ -106,9 +106,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const getUserProfile = async () => {
     if (!user) return null;
     const { data, error } = await supabase
-      .from('user_profiles')
+      .from('customers')
       .select('*')
-      .eq('id', user.id)
+      .eq('auth_user_id', user.id)
       .single();
     if (error) throw error;
     return data;
