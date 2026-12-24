@@ -33,7 +33,7 @@ const PROMO_BANNERS = [
   {
     id: 2,
     headline: '100% Natural Herbal Products',
-    sub: 'Trusted by 2,000+ Customers Nationwide',
+    sub: 'Explore our herbal wellness collection and shop online with ease',
     bg: 'bg-[#2d6a4f]',
     accent: 'text-[#f0e68c]',
     cta: 'View Products',
@@ -42,7 +42,7 @@ const PROMO_BANNERS = [
   {
     id: 3,
     headline: 'Men\'s Health Bestsellers',
-    sub: 'ProstaHealth · VitalBoost · StaminaMax',
+    sub: 'Explore products selected for your wellness routine',
     bg: 'bg-[#1a3a2a]',
     accent: 'text-[#d4af37]',
     cta: 'Shop Men\'s Health',
@@ -51,7 +51,7 @@ const PROMO_BANNERS = [
   {
     id: 4,
     headline: 'Women\'s Wellness Collection',
-    sub: 'FemVital · HormoBalance · GlowHerb',
+    sub: 'Explore the women’s wellness collection',
     bg: 'bg-[#3d1a2a]',
     accent: 'text-[#f9c6d0]',
     cta: 'Shop Women\'s',
@@ -89,7 +89,7 @@ export default function HomePage() {
     const fetchProducts = async () => {
       const { data } = await supabase
         .from('products')
-        .select('id, name, slug, category, price, original_price, stock_count, description, image_url')
+        .select('id, name, slug, category, price, original_price, stock_count, description, image_url, rating')
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(8);
@@ -98,7 +98,7 @@ export default function HomePage() {
           id: r.id, name: r.name, slug: r.slug, category: r.category,
           price: r.price, originalPrice: r.original_price || 0,
           stockCount: r.stock_count, description: r.description || '',
-          imageUrl: r.image_url || '', rating: 4.8,
+          imageUrl: r.image_url || '', rating: Number(r.rating || 0),
         })));
       }
     };
