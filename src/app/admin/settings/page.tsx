@@ -50,7 +50,7 @@ const defaultClinic: ClinicSettings = {
   hoursSaturday: '8:00 AM – 5:00 PM',
   hoursSunday: 'Closed',
   email: 'info@pjherbal.co.tz',
-  website: 'https://pjherbalad2363.builtwithrocket.new',
+  website: 'https://www.pjherbalclinic.online',
 };
 
 const defaultPayment: PaymentSettings = {
