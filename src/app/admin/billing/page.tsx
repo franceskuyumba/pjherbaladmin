@@ -104,7 +104,7 @@ export default function AdminBillingPage() {
       ${paymentLine}<table><tbody>${rows}<tr class="total"><td>AMOUNT ${kind === 'RECEIPT' ? 'RECEIVED' : 'DUE'}</td><td class="amount">${money(order.total)}</td></tr></tbody></table>
       <div class="foot">Thank you for choosing PJHERBAL CLINIC.<br>For assistance, visit www.pjherbalclinic.online</div>
       </main><script>window.onload=()=>window.print()</script></body></html>`;
-    const win = window.open('', '_blank', 'noopener,noreferrer');
+    const win = window.open('', '_blank');
     if (!win) { toast.error('Allow pop-ups to print or save this document as PDF.'); return; }
     win.document.write(html);
     win.document.close();
