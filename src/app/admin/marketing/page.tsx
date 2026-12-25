@@ -24,27 +24,27 @@ const CAMPAIGN_TEMPLATES = [
     id: 'abandoned_cart',
     title: 'Abandoned Cart Reminder',
     icon: 'AC',
-    message: `Hello {name},\n\nYou left PJHERBAL products in your cart. Your cart is waiting for you, with free delivery across Tanzania.\n\nOrder now: https://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
+    message: `Hello {name},\n\nYou left PJHERBAL products in your cart. Your cart is waiting for you, with free delivery across Tanzania.\n\nOrder now: https://www.pjherbalclinic.online/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
     id: 'reorder_prompt',title: 'Reorder Reminder',icon: 'RR',
-    message: `Hello {name},\n\nIt's been a while since your last order. It may be time to restock your wellness products.\n\nSame great quality and free delivery to your door. Your health is our priority.\n\nShop now: https://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
+    message: `Hello {name},\n\nIt's been a while since your last order. It may be time to restock your wellness products.\n\nSame great quality and free delivery to your door. Your health is our priority.\n\nShop now: https://www.pjherbalclinic.online/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
     id: 'flash_sale',
     title: 'Flash Sale Announcement',
     icon: 'FS',
-    message: `FLASH SALE\n\nHello {name},\n\nFor the next 24 hours, enjoy special discounts on selected PJHERBAL products, including Men's Health, Energy & Immunity, and Weight Management products.\n\nFree delivery across Tanzania.\n\nShop now before stock runs out:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch`,
+    message: `FLASH SALE\n\nHello {name},\n\nFor the next 24 hours, enjoy special discounts on selected PJHERBAL products, including Men's Health, Energy & Immunity, and Weight Management products.\n\nFree delivery across Tanzania.\n\nShop now before stock runs out:\nhttps://www.pjherbalclinic.online/shop\n\nPJHERBAL CLINIC, Segerea Branch`,
   },
   {
     id: 'new_product',title: 'New Product Launch',icon: 'NP',
-    message: `Hello {name},\n\nWe've launched a new herbal wellness product at PJHERBAL CLINIC, specially formulated for Tanzanian health needs with natural ingredients.\n\nFree delivery across Tanzania.\n\nBe among the first to try it:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
+    message: `Hello {name},\n\nWe've launched a new herbal wellness product at PJHERBAL CLINIC, specially formulated for Tanzanian health needs with natural ingredients.\n\nFree delivery across Tanzania.\n\nBe among the first to try it:\nhttps://www.pjherbalclinic.online/shop\n\nPJHERBAL CLINIC, Segerea Branch\nPhone: 0763 963 644`,
   },
   {
     id: 'wellness_tip',
     title: 'Wellness Tip + Soft Sell',
     icon: 'WT',
-    message: `Hello {name},\n\nHealth tip of the week:\n\nStaying hydrated and choosing natural herbal supplements may support your energy levels and immunity.\n\nExplore our Energy & Immunity range:\nhttps://pjherbalad2363.builtwithrocket.new/shop\n\nFree delivery across Tanzania.\n\nPJHERBAL CLINIC, Segerea Branch`,
+    message: `Hello {name},\n\nHealth tip of the week:\n\nStaying hydrated and choosing natural herbal supplements may support your energy levels and immunity.\n\nExplore our Energy & Immunity range:\nhttps://www.pjherbalclinic.online/shop\n\nFree delivery across Tanzania.\n\nPJHERBAL CLINIC, Segerea Branch`,
   },
 ];
 
