@@ -112,16 +112,16 @@ export default function LiveDashboardData() {
   ];
 
   return (
-    <div className="space-y-6 pb-8">
-      <section className="pj-motion-enter pj-motion-glow relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123d2b] via-[#1c5a3b] to-[#287447] px-5 py-6 text-white shadow-[0_18px_45px_rgba(18,61,43,0.14)] sm:px-7 sm:py-7">
-        <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border-[34px] border-white/5" />
+    <div className="space-y-5 pb-8">
+      <section className="pj-motion-enter relative overflow-hidden rounded-2xl border border-[#e7eee9] bg-white px-5 py-5 shadow-[0_5px_22px_rgba(20,65,45,0.045)] sm:px-7 sm:py-6">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[28px] border-[#1b4d3e]/[0.04]" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#d5ead8]">PJHERBAL CLINIC · SEGEREA</span>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Business overview</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Live business activity from your connected store records.</p>
+            <span className="inline-flex rounded-full bg-[#f0f7f4] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#27613e]">PJHERBAL CLINIC · SEGEREA BRANCH</span>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#173d2b] sm:text-3xl">Welcome back, Admin</h1>
+            <p className="mt-1 max-w-xl text-sm leading-6 text-[#718278]">Here is your business overview and today's store activity.</p>
           </div>
-          <button onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60 sm:self-auto">
+          <button onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl border border-[#dce8df] bg-white px-4 py-2.5 text-sm font-semibold text-[#1b4d3e] transition hover:bg-[#f0f7f4] disabled:opacity-60 sm:self-auto">
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh data
           </button>
         </div>
@@ -134,7 +134,7 @@ export default function LiveDashboardData() {
         </div>
       )}
 
-      <section className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+      <section className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4">
         {cards.map(({ label, value, detail, icon: Icon, tone }, index) => (
           <article key={label} className="pj-motion-enter pj-motion-card group rounded-2xl border border-[#e7eee9] bg-white p-4 shadow-[0_5px_22px_rgba(20,65,45,0.045)] sm:p-5" style={{ animationDelay: `${index * 90}ms` }}>
             <div className="flex items-start justify-between gap-3">
