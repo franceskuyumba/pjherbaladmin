@@ -19,6 +19,7 @@ import {
   FileText,
   Boxes,
   Monitor,
+  ReceiptText,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -29,6 +30,7 @@ const navGroups = [
     items: [
       { id: 'nav-dashboard', label: 'Dashboard', href: '/overview-dashboard', icon: LayoutDashboard },
       { id: 'nav-orders', label: 'Orders', href: '/orders-management', icon: ShoppingCart },
+      { id: 'nav-billing', label: 'Invoices & Receipts', href: '/admin/billing', icon: ReceiptText },
       { id: 'nav-verification', label: 'Verification Centre', href: '/admin/member-verification', icon: ShieldCheck },
       { id: 'nav-products', label: 'Products', href: '/admin/products', icon: Package },
       { id: 'nav-inventory', label: 'Inventory', href: '/admin/inventory', icon: Boxes },
