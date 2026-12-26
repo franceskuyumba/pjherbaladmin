@@ -48,6 +48,8 @@ interface ReferralCommission {
   commission_amount: number;
   status: string;
   created_at: string;
+  paid_at: string | null;
+  payment_reference: string | null;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -170,7 +172,7 @@ export default function CustomerDashboardPage() {
             supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', eternalResult.data.eternal_id),
             supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', eternalResult.data.eternal_id).eq('converted', true),
             supabase.from('member_referral_commissions')
-              .select('id, order_code, customer_name, customer_phone, order_subtotal, commission_amount, status, created_at')
+              .select('id, order_code, customer_name, customer_phone, order_subtotal, commission_amount, status, created_at, paid_at, payment_reference')
               .eq('member_id', eternalResult.data.id)
               .order('created_at', { ascending: false })
               .limit(50),
@@ -661,7 +663,7 @@ export default function CustomerDashboardPage() {
                         {referralCommissions.map(row => (
                           <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f0] pt-3">
                             <div><p className="text-[11px] font-bold text-[#333]">{row.customer_name} · {row.order_code}</p><p className="mt-0.5 text-[10px] text-[#888]">{new Date(row.created_at).toLocaleDateString('en-TZ')} · Sale TZS {row.order_subtotal.toLocaleString()}</p></div>
-                            <div className="text-right"><p className="text-xs font-extrabold text-[#1b4d3e]">+ TZS {row.commission_amount.toLocaleString()}</p><span className={`text-[9px] font-bold uppercase ${row.status === 'paid' ? 'text-green-700' : 'text-amber-700'}`}>{row.status === 'paid' ? 'Paid by admin' : 'Pending payout'}</span></div>
+                            <div className="text-right"><p className="text-xs font-extrabold text-[#1b4d3e]">+ TZS {row.commission_amount.toLocaleString()}</p><span className={`text-[9px] font-bold uppercase ${row.status === 'paid' ? 'text-green-700' : 'text-amber-700'}`}>{row.status === 'paid' ? `Paid by admin · ${row.paid_at ? new Date(row.paid_at).toLocaleDateString('en-TZ') : 'date not recorded'}` : 'Pending payout'}</span>{row.status === 'paid' && row.payment_reference && <p className="mt-1 text-[9px] text-[#888]">Ref: {row.payment_reference}</p>}</div>
                           </div>
                         ))}
                       </div>
