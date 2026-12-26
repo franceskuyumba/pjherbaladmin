@@ -17,7 +17,7 @@ type MemberRow = {
 type CommissionRow = {
   id: string; member_id: string; order_code: string; customer_name: string;
   customer_phone: string; order_subtotal: number; commission_amount: number;
-  status: string; created_at: string; eternal_memberships: { eternal_id: string } | null;
+  status: string; created_at: string; paid_at: string | null; payment_reference: string | null; eternal_memberships: { eternal_id: string } | null;
 };
 
 export default function MemberPaymentVerificationPage() {
@@ -41,7 +41,7 @@ export default function MemberPaymentVerificationPage() {
         .select('id, eternal_id, status, submitted_at, auth_user_id, customers(full_name, phone, email)')
         .order('submitted_at', { ascending: false }),
       supabase.from('member_referral_commissions')
-        .select('id, member_id, order_code, customer_name, customer_phone, order_subtotal, commission_amount, status, created_at, eternal_memberships(eternal_id)')
+        .select('id, member_id, order_code, customer_name, customer_phone, order_subtotal, commission_amount, status, created_at, paid_at, payment_reference, eternal_memberships(eternal_id)')
         .order('created_at', { ascending: false }),
     ]);
     if (paymentResult.error) toast.error('Could not load payment submissions', { description: paymentResult.error.message });
@@ -175,7 +175,7 @@ export default function MemberPaymentVerificationPage() {
                     <button disabled={busyId === row.id} onClick={() => void markCommissionPaid(row)} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#1b4d3e] px-3 text-xs font-bold text-white disabled:opacity-50"><CheckCircle2 size={14}/> {busyId === row.id ? 'Saving…' : 'Confirm commission paid'}</button>
                   </div>
                 )}
-                {row.status === 'paid' && <p className="mt-3 text-[10px] font-semibold text-green-700">Payout recorded by an administrator.</p>}
+                {row.status === 'paid' && <p className="mt-3 text-[10px] font-semibold text-green-700">Payout recorded {row.paid_at ? `on ${new Date(row.paid_at).toLocaleString()}` : 'by an administrator'}.{row.payment_reference ? ` Reference: ${row.payment_reference}` : ''}</p>}
               </article>
             ))}
           </div>
