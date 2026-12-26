@@ -167,6 +167,7 @@ export default function CheckoutPage() {
           payment_method: paymentMethod === 'cash' ? 'cash' : 'Lipa Namba',
           payment_ref: paymentMethod === 'cash' ? 'CASH_PENDING' : null,
           user_id: (await supabase.auth.getUser()).data.user?.id || null,
+          apply_member_rewards: true,
           referral_code: discountPreview.discount_kind === 'referral'
             ? (referralCodeInput.trim() || sessionStorage.getItem('pjh_ref_code') || null)
             : null,
