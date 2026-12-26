@@ -66,6 +66,9 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [step, setStep] = useState(1); // 1=Details, 2=Payment, 3=Review
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
+  const [referralCodeInput, setReferralCodeInput] = useState('');
+  const [discountPreview, setDiscountPreview] = useState<{ discount_kind: string; discount_rate: number; referral_valid: boolean }>({ discount_kind: 'none', discount_rate: 0, referral_valid: false });
+  const [checkingReferral, setCheckingReferral] = useState(false);
 
   const [form, setForm] = useState({
     fullName: '', phone: '', email: '',
@@ -79,6 +82,12 @@ export default function CheckoutPage() {
       setCart(stored);
       const savedPromo = sessionStorage.getItem('pjherbal_promo');
       if (savedPromo) setAppliedPromo(JSON.parse(savedPromo));
+      const savedReferral = sessionStorage.getItem('pjh_ref_code') || '';
+      setReferralCodeInput(savedReferral);
+      void supabase.rpc('get_eternal_discount_preview', { p_referral_code: savedReferral || null })
+        .then(({ data, error }) => {
+          if (!error && data?.[0]) setDiscountPreview(data[0]);
+        });
     } catch {}
   }, []);
 
@@ -89,7 +98,31 @@ export default function CheckoutPage() {
       ? Math.round(subtotal * (appliedPromo.discountValue! / 100))
       : appliedPromo.discountValue!
     : 0;
-  const total = Math.max(0, subtotal - discount);
+  const memberRewardDiscount = Math.min(
+    Math.max(0, subtotal - discount),
+    Math.round(subtotal * (Number(discountPreview.discount_rate || 0) / 100))
+  );
+  const total = Math.max(0, subtotal - discount - memberRewardDiscount);
+
+  const applyReferralCode = async () => {
+    const code = referralCodeInput.trim();
+    setCheckingReferral(true);
+    const { data, error } = await supabase.rpc('get_eternal_discount_preview', { p_referral_code: code || null });
+    setCheckingReferral(false);
+    if (error) { setError('Could not verify the Eternal ID. Please try again.'); return; }
+    const preview = Array.isArray(data) ? data[0] : data;
+    if (code && (!preview || preview.discount_kind !== 'referral')) {
+      setDiscountPreview({ discount_kind: 'none', discount_rate: 0, referral_valid: false });
+      setError('This Eternal ID is not valid or is not yet verified.');
+      return;
+    }
+    setDiscountPreview(preview || { discount_kind: 'none', discount_rate: 0, referral_valid: false });
+    try {
+      if (code) sessionStorage.setItem('pjh_ref_code', code);
+      else sessionStorage.removeItem('pjh_ref_code');
+    } catch {}
+    setError('');
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -129,11 +162,11 @@ export default function CheckoutPage() {
           address: form.address || null,
           subtotal,
           delivery_fee: 0,
-          total,
+          total: Math.max(0, subtotal - discount),
           payment_method: paymentMethod === 'cash' ? 'cash' : 'Lipa Namba',
           payment_ref: paymentMethod === 'cash' ? 'CASH_PENDING' : null,
           user_id: (await supabase.auth.getUser()).data.user?.id || null,
-          referral_code: sessionStorage.getItem('pjh_ref_code') || null,
+          referral_code: referralCodeInput.trim() || sessionStorage.getItem('pjh_ref_code') || null,
           referral_platform: sessionStorage.getItem('pjh_ref_platform') || null,
           referral_visitor_id: sessionStorage.getItem('pjh_ref_visitor') || null,
           order_status: 'Pending',
@@ -168,6 +201,7 @@ export default function CheckoutPage() {
       // Clear cart and promo
       localStorage.removeItem('pjherbal_cart');
       sessionStorage.removeItem('pjherbal_promo');
+      sessionStorage.removeItem('pjh_ref_code');
 
       router.push(`/order-success?order=${orderId}&total=${total}&method=${paymentMethod}`);
     } catch (err: any) {
@@ -272,6 +306,16 @@ export default function CheckoutPage() {
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-[#444] mb-1">Street Address (Optional)</label>
                     <input name="address" value={form.address} onChange={handleChange} placeholder="Street, house number, landmark" className="w-full px-3 py-2.5 rounded-lg border border-[#e0e0e0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4d3e]/30 focus:border-[#1b4d3e]" />
+                  </div>
+                  <div className="sm:col-span-2 rounded-xl border border-[#dce9df] bg-[#f7faf7] p-3">
+                    <label className="block text-xs font-semibold text-[#1b4d3e] mb-1">Eternal Member ID (Optional)</label>
+                    <div className="flex gap-2">
+                      <input value={referralCodeInput} onChange={event => setReferralCodeInput(event.target.value.toUpperCase())} placeholder="Enter a member's Eternal ID" className="min-w-0 flex-1 rounded-lg border border-[#e0e0e0] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1b4d3e]" />
+                      <button type="button" onClick={() => void applyReferralCode()} disabled={checkingReferral} className="rounded-lg bg-[#1b4d3e] px-3 text-xs font-bold text-white disabled:opacity-60">{checkingReferral ? 'Checking…' : 'Apply'}</button>
+                    </div>
+                    {discountPreview.discount_kind === 'eternal_member' && <p className="mt-2 text-[10px] font-semibold text-[#1b4d3e]">Your verified Eternal membership gives you 5% off.</p>}
+                    {discountPreview.discount_kind === 'referral' && <p className="mt-2 text-[10px] font-semibold text-[#1b4d3e]">Valid Eternal ID. You will receive 3% off this order.</p>}
+                    <p className="mt-1 text-[10px] text-[#718278]">Member prices remain unchanged on the public shop page.</p>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-[#444] mb-1">Order Notes (Optional)</label>
@@ -442,8 +486,14 @@ export default function CheckoutPage() {
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-xs">
-                    <span className="text-[#4e9f3d]">Discount</span>
+                    <span className="text-[#4e9f3d]">Promo discount</span>
                     <span className="font-bold text-[#4e9f3d] font-tabular">− TZS {discount.toLocaleString()}</span>
+                  </div>
+                )}
+                {memberRewardDiscount > 0 && (
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#4e9f3d]">{discountPreview.discount_kind === 'eternal_member' ? 'Eternal Member discount (5%)' : 'Eternal referral discount (3%)'}</span>
+                    <span className="font-bold text-[#4e9f3d] font-tabular">− TZS {memberRewardDiscount.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-xs">
