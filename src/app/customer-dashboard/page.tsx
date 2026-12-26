@@ -424,6 +424,9 @@ export default function CustomerDashboardPage() {
               {eternalMembership && (
                 <p className="mt-1 text-[11px] font-semibold text-[#ffe08a]">Eternal ID: {eternalMembership.eternal_id} · {eternalMembership.status === 'verified' ? 'Verified' : 'Pending verification'}</p>
               )}
+              {eternalMembership?.status === 'verified' && (
+                <p className="mt-1 text-[10px] font-extrabold text-white">5% member discount active at checkout</p>
+              )}
             </div>
           </div>
           <div className="relative mt-6 flex flex-wrap gap-2">
