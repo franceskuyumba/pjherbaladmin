@@ -111,14 +111,15 @@ export default function CheckoutPage() {
     setCheckingReferral(false);
     if (error) { setError('Could not verify the Eternal ID. Please try again.'); return; }
     const preview = Array.isArray(data) ? data[0] : data;
-    if (code && (!preview || preview.discount_kind !== 'referral')) {
+    if (code && (!preview || !['referral', 'eternal_member'].includes(preview.discount_kind))) {
       setDiscountPreview({ discount_kind: 'none', discount_rate: 0, referral_valid: false });
+      try { sessionStorage.removeItem('pjh_ref_code'); } catch {}
       setError('This Eternal ID is not valid or is not yet verified.');
       return;
     }
     setDiscountPreview(preview || { discount_kind: 'none', discount_rate: 0, referral_valid: false });
     try {
-      if (code) sessionStorage.setItem('pjh_ref_code', code);
+      if (code && preview?.discount_kind === 'referral') sessionStorage.setItem('pjh_ref_code', code);
       else sessionStorage.removeItem('pjh_ref_code');
     } catch {}
     setError('');
@@ -166,7 +167,9 @@ export default function CheckoutPage() {
           payment_method: paymentMethod === 'cash' ? 'cash' : 'Lipa Namba',
           payment_ref: paymentMethod === 'cash' ? 'CASH_PENDING' : null,
           user_id: (await supabase.auth.getUser()).data.user?.id || null,
-          referral_code: referralCodeInput.trim() || sessionStorage.getItem('pjh_ref_code') || null,
+          referral_code: discountPreview.discount_kind === 'referral'
+            ? (referralCodeInput.trim() || sessionStorage.getItem('pjh_ref_code') || null)
+            : null,
           referral_platform: sessionStorage.getItem('pjh_ref_platform') || null,
           referral_visitor_id: sessionStorage.getItem('pjh_ref_visitor') || null,
           order_status: 'Pending',
