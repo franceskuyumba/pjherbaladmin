@@ -359,7 +359,7 @@ export default function CustomerDashboardPage() {
     } catch {}
   };
 
-  const referralLink = user && eternalMembership?.eternal_id && eternalMembership.status === 'verified' ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(eternalMembership.eternal_id)}` : '';
+  const referralLink = user && referralCode && eternalMembership?.status === 'verified' ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(referralCode)}` : '';
 
   const copyReferralFor = (platform: 'facebook' | 'instagram' | 'tiktok') => {
     if (!referralLink) return;
