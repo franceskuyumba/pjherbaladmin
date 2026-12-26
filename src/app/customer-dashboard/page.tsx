@@ -39,6 +39,17 @@ interface WishlistProduct {
   stock_count: number;
 }
 
+interface ReferralCommission {
+  id: string;
+  order_code: string;
+  customer_name: string;
+  customer_phone: string;
+  order_subtotal: number;
+  commission_amount: number;
+  status: string;
+  created_at: string;
+}
+
 const STATUS_COLORS: Record<string, string> = {
   Pending: 'bg-amber-100 text-amber-700',
   Paid: 'bg-blue-100 text-blue-700',
@@ -66,7 +77,8 @@ export default function CustomerDashboardPage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [referralCode, setReferralCode] = useState('');
-  const [eternalMembership, setEternalMembership] = useState<{ eternal_id: string; status: string } | null>(null);
+  const [eternalMembership, setEternalMembership] = useState<{ id: string; eternal_id: string; status: string } | null>(null);
+  const [referralCommissions, setReferralCommissions] = useState<ReferralCommission[]>([]);
   const [paymentReferences, setPaymentReferences] = useState<Record<string, string>>({});
   const [paymentStatuses, setPaymentStatuses] = useState<Record<string, string>>({});
   const [savingPaymentFor, setSavingPaymentFor] = useState<string | null>(null);
@@ -142,7 +154,7 @@ export default function CustomerDashboardPage() {
       const [socialResult, eternalResult] = await Promise.all([
         supabase.from('customer_social_profiles').select('tiktok_url, facebook_url, instagram_url')
           .eq('auth_user_id', user.id).maybeSingle(),
-        supabase.from('eternal_memberships').select('eternal_id, status')
+        supabase.from('eternal_memberships').select('id, eternal_id, status')
           .eq('auth_user_id', user.id).maybeSingle(),
       ]);
       if (!socialResult.error && socialResult.data) setSocialLinks({
@@ -150,7 +162,25 @@ export default function CustomerDashboardPage() {
         facebook_url: socialResult.data.facebook_url || '',
         instagram_url: socialResult.data.instagram_url || '',
       });
-      if (!eternalResult.error) setEternalMembership(eternalResult.data);
+      if (!eternalResult.error && eternalResult.data) {
+        setEternalMembership(eternalResult.data);
+        if (eternalResult.data.status === 'verified') {
+          setReferralCode(eternalResult.data.eternal_id);
+          const [clickResult, conversionResult, commissionResult] = await Promise.all([
+            supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', eternalResult.data.eternal_id),
+            supabase.from('referral_clicks').select('id', { count: 'exact', head: true }).eq('referral_code', eternalResult.data.eternal_id).eq('converted', true),
+            supabase.from('member_referral_commissions')
+              .select('id, order_code, customer_name, customer_phone, order_subtotal, commission_amount, status, created_at')
+              .eq('member_id', eternalResult.data.id)
+              .order('created_at', { ascending: false })
+              .limit(50),
+          ]);
+          if (!clickResult.error) setReferralClicks(clickResult.count || 0);
+          if (!conversionResult.error) setReferralConversions(conversionResult.count || 0);
+          if (!commissionResult.error) setReferralCommissions((commissionResult.data || []) as ReferralCommission[]);
+          else toast.error('Could not load referral earnings', { description: commissionResult.error.message });
+        }
+      }
     };
     void loadProfile();
   }, [user, supabase]);
@@ -329,7 +359,7 @@ export default function CustomerDashboardPage() {
     } catch {}
   };
 
-  const referralLink = user && referralCode && eternalMembership?.status === 'verified' ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(referralCode)}` : '';
+  const referralLink = user && eternalMembership?.eternal_id && eternalMembership.status === 'verified' ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pjherbalclinic.online'}/?ref=${encodeURIComponent(eternalMembership.eternal_id)}` : '';
 
   const copyReferralFor = (platform: 'facebook' | 'instagram' | 'tiktok') => {
     if (!referralLink) return;
@@ -612,7 +642,27 @@ export default function CustomerDashboardPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl border border-[#e8e4dc] bg-white p-3 text-center"><p className="text-[10px] text-[#888]">Tracked clicks</p><p className="mt-1 text-xl font-extrabold text-[#1b4d3e]">{referralClicks}</p></div>
-                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3 text-center"><p className="text-[10px] text-[#888]">Attributed orders</p><p className="mt-1 text-xl font-extrabold text-[#1b4d3e]">{referralConversions}</p></div>
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3 text-center"><p className="text-[10px] text-[#888]">Attributed orders</p><p className="mt-1 text-xl font-extrabold text-[#1b4d3e]">{referralCommissions.length || referralConversions}</p></div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3"><p className="text-[9px] text-[#888]">Commission earned</p><p className="mt-1 text-sm font-extrabold text-[#1b4d3e]">TZS {referralCommissions.reduce((sum, row) => sum + row.commission_amount, 0).toLocaleString()}</p></div>
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3"><p className="text-[9px] text-[#888]">Awaiting payout</p><p className="mt-1 text-sm font-extrabold text-amber-700">TZS {referralCommissions.filter(row => row.status === 'pending').reduce((sum, row) => sum + row.commission_amount, 0).toLocaleString()}</p></div>
+                    <div className="rounded-xl border border-[#e8e4dc] bg-white p-3"><p className="text-[9px] text-[#888]">Paid</p><p className="mt-1 text-sm font-extrabold text-[#1b4d3e]">TZS {referralCommissions.filter(row => row.status === 'paid').reduce((sum, row) => sum + row.commission_amount, 0).toLocaleString()}</p></div>
+                  </div>
+                  <div className="rounded-xl border border-[#e8e4dc] bg-white p-4">
+                    <h4 className="text-xs font-extrabold text-[#1b4d3e]">Referral sales & commission history</h4>
+                    {referralCommissions.length === 0 ? (
+                      <p className="mt-2 text-[11px] text-[#888]">Your confirmed referral commissions will appear here after referred orders are paid.</p>
+                    ) : (
+                      <div className="mt-3 space-y-3">
+                        {referralCommissions.map(row => (
+                          <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f0] pt-3">
+                            <div><p className="text-[11px] font-bold text-[#333]">{row.customer_name} · {row.order_code}</p><p className="mt-0.5 text-[10px] text-[#888]">{new Date(row.created_at).toLocaleDateString('en-TZ')} · Sale TZS {row.order_subtotal.toLocaleString()}</p></div>
+                            <div className="text-right"><p className="text-xs font-extrabold text-[#1b4d3e]">+ TZS {row.commission_amount.toLocaleString()}</p><span className={`text-[9px] font-bold uppercase ${row.status === 'paid' ? 'text-green-700' : 'text-amber-700'}`}>{row.status === 'paid' ? 'Paid by admin' : 'Pending payout'}</span></div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </>
               ) : (
