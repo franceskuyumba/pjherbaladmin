@@ -206,7 +206,7 @@ export default function CheckoutPage() {
       sessionStorage.removeItem('pjherbal_promo');
       sessionStorage.removeItem('pjh_ref_code');
 
-      router.push(`/order-success?order=${orderId}&total=${total}&method=${paymentMethod}`);
+      router.push(`/order-success?order=${orderId}&total=${order.total ?? total}&method=${paymentMethod}`);
     } catch (err: any) {
       setError(err.message || 'Failed to place order. Please try again.');
     } finally {
