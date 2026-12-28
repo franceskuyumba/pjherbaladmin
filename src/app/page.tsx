@@ -291,13 +291,12 @@ export default function HomePage() {
                       <p className="text-[9px] font-semibold text-[#4e9f3d] mb-0.5 uppercase tracking-wide truncate">{product.category}</p>
                       <h3 className="text-xs font-bold text-[#222] leading-tight line-clamp-2 group-hover:text-[#1b4d3e] transition-colors flex-1 mb-1.5">{product.name}</h3>
 
-                      {/* Stars */}
-                      <div className="flex items-center gap-0.5 mb-1.5">
-                        {[1, 2, 3, 4, 5].map(s => (
-                          <Star key={s} size={9} className={s <= 4 ? 'fill-[#d4af37] text-[#d4af37]' : 'text-[#ddd]'} />
-                        ))}
-                        <span className="text-[9px] text-[#888] ml-0.5">(4.8)</span>
-                      </div>
+                      {product.rating && product.rating > 0 ? (
+                        <div className="mb-1.5 flex items-center gap-1 text-[10px] text-[#8a948d]" aria-label={`Customer rating ${product.rating} out of 5`}>
+                          <Star size={10} className="fill-[#d4af37] text-[#d4af37]" />
+                          <span>{product.rating.toFixed(1)} / 5</span>
+                        </div>
+                      ) : null}
 
                       {/* Price */}
                       <div className="flex items-baseline gap-1.5 flex-wrap">
