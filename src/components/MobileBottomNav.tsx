@@ -33,8 +33,8 @@ export default function MobileBottomNav({ cartCount = 0 }: MobileBottomNavProps)
   return (
     <>
       {/* Spacer to prevent content from being hidden behind nav */}
-      <div className="h-16 md:hidden" />
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-[#e8e4dc] shadow-[0_-2px_12px_rgba(0,0,0,0.08)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className="h-[calc(4rem+env(safe-area-inset-bottom))] md:hidden" aria-hidden="true" />
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/95 backdrop-blur border-t border-[#e8e4dc] shadow-[0_-2px_12px_rgba(0,0,0,0.08)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="grid grid-cols-5 h-16">
           {navItems.map(({ href, icon: NavIcon, label, badge }) => {
             const active = isActive(href);
@@ -43,7 +43,8 @@ export default function MobileBottomNav({ cartCount = 0 }: MobileBottomNavProps)
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center justify-center gap-0.5 relative transition-colors touch-manipulation ${
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 relative transition-colors touch-manipulation ${
                   active ? 'text-[#1b4d3e]' : 'text-[#999] hover:text-[#1b4d3e]'
                 }`}
               >
