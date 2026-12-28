@@ -435,7 +435,7 @@ export default function HomePage() {
             <div>
               <p className="text-white font-semibold text-xs mb-2">Company</p>
               <div className="space-y-2">
-                {[['About Us', '/about'], ['Blog', '/blog'], ['Contact', '/contact'], ['Privacy Policy', '/privacy-policy']].map(([l, h]) => (
+                {[['About Us', '/about'], ['Blog', '/blog'], ['Contact', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Terms & Conditions', '/terms'], ['Refund Policy', '/refund-policy']].map(([l, h]) => (
                   <Link key={l} href={h} className="block text-xs hover:text-white transition-colors py-0.5">{l}</Link>
                 ))}
               </div>
