@@ -60,6 +60,12 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           warnings: data.warnings || '', imageUrl: data.image_url || '', isActive: data.is_active,
         };
         setProduct(p);
+        // Store recently viewed product slugs locally; no backend/schema changes.
+        try {
+          const viewed = JSON.parse(localStorage.getItem('pjherbal_recently_viewed') || '[]');
+          const nextViewed = [slug, ...viewed.filter((item: string) => item !== slug)].slice(0, 8);
+          localStorage.setItem('pjherbal_recently_viewed', JSON.stringify(nextViewed));
+        } catch {}
         const { data: related } = await supabase
           .from('products')
           .select('id, name, slug, category, price, stock_count, image_url, is_active')
@@ -221,10 +227,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                 {product.category}
               </span>
               <h1 className="text-2xl font-bold text-[#222] mt-2 leading-tight">{product.name}</h1>
-              <div className="flex items-center gap-1 mt-2">
-                {[...Array(5)].map((_, i) => <Star key={i} size={14} className="fill-[#d4af37] text-[#d4af37]" />)}
-                <span className="text-xs text-[#888] ml-1">(4.8 · 124 reviews)</span>
-              </div>
+              {/* Genuine customer reviews will appear here when real review records are available. */}
             </div>
 
             <div className="flex items-baseline gap-3">
