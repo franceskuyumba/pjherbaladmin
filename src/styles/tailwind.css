@@ -311,3 +311,13 @@
   .pj-motion-card { transition: none !important; }
   .pj-motion-card:hover { transform: none; }
 }
+
+/* Premium storefront polish with motion-safe interactions and readable focus states. */
+.pj-storefront-surface { border: 1px solid #e4ebe5; border-radius: 1.125rem; background: #fff; box-shadow: 0 8px 28px rgba(18,61,44,.055); }
+.pj-category-chip { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.pj-category-chip[aria-current="true"] { color: #fff; background: #1b4d3e; border-color: #1b4d3e; }
+.pj-category-chip:focus-visible, .pj-product-action:focus-visible { outline: 3px solid rgba(27,77,62,.35); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .pj-category-chip, .pj-product-action { transition: none !important; }
+  html { scroll-behavior: auto; }
+}
