@@ -174,6 +174,29 @@ export default function HomePage() {
         </div>
       </header>
 
+      {/* ── PREMIUM WELLNESS HERO ── */}
+      <section className="relative isolate overflow-hidden bg-[#123d2c] text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(212,175,55,.20),transparent_42%),linear-gradient(115deg,#123d2c_0%,#1b4d3e_58%,#285b43_100%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[1.05fr_.95fr] md:gap-10 md:py-16">
+          <div className="pj-motion-enter max-w-xl">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#e6d59a]"><Leaf size={12} /> PJ Herbal Clinic · Segerea</p>
+            <h1 className="text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl md:text-5xl">Natural care for your everyday wellness.</h1>
+            <p className="mt-3 max-w-md text-sm leading-6 text-white/75 sm:text-base">Explore the PJ Herbal Clinic collection and find product information, ordering and customer support in one place.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/shop" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-5 py-3 text-xs font-extrabold text-[#172b20] shadow-lg shadow-black/10 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Explore the Shop <ArrowRight size={15} /></Link>
+              <Link href="/contact" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 bg-white/5 px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Contact Our Team</Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-md md:max-w-none">
+            <div className="absolute -inset-5 rounded-[2rem] bg-[#d4af37]/10 blur-2xl" />
+            <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.75rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-sm sm:min-h-[300px]">
+              {featuredProducts[0]?.imageUrl ? <img src={featuredProducts[0].imageUrl} alt={featuredProducts[0].name} className="max-h-[280px] w-full object-contain drop-shadow-2xl sm:max-h-[340px]" loading="eager" fetchPriority="high" decoding="async" /> : <div className="flex flex-col items-center gap-3 py-10 text-white/70"><AppLogo size={76} /><span className="text-xs font-semibold tracking-[.2em]">PJHERBAL CLINIC</span></div>}
+            </div>
+            {featuredProducts[0] && <div className="relative mx-auto -mt-5 w-[88%] rounded-xl border border-white/15 bg-[#f8faf7] px-4 py-3 text-[#1b4d3e] shadow-xl"><p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#789083]">From our product collection</p><p className="mt-1 line-clamp-1 text-sm font-extrabold">{featuredProducts[0].name}</p><p className="mt-1 text-xs font-bold">TZS {featuredProducts[0].price.toLocaleString()}</p></div>}
+          </div>
+        </div>
+      </section>
+
       {/* ── SEARCH BAR ── */}
       <section className="bg-white border-b border-[#e4ebe5] px-3 py-3">
         <div className="max-w-2xl mx-auto">
@@ -212,7 +235,7 @@ export default function HomePage() {
               <Link
                 key={cat.name}
                 href={cat.href}
-                className="flex-shrink-0 flex flex-col items-center gap-1 px-4 py-2.5 rounded-full border border-[#e1eae2] bg-[#f7faf7] hover:border-[#198754] hover:bg-[#eaf4ec] active:bg-[#e8f5e9] transition-all text-center min-w-[60px] min-h-[44px] justify-center"
+                className="pj-category-chip flex-shrink-0 flex flex-col items-center gap-1 px-4 py-2.5 rounded-full border border-[#e1eae2] bg-[#f7faf7] hover:border-[#198754] hover:bg-[#eaf4ec] active:bg-[#e8f5e9] hover:-translate-y-0.5 transition-all text-center min-w-[60px] min-h-[44px] justify-center"
               >
                 <span className="text-lg leading-none">{cat.icon}</span>
                 <span className="text-[9px] font-semibold text-[#333] leading-tight whitespace-nowrap">{cat.name}</span>
@@ -228,7 +251,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-base font-extrabold text-[#123d2c]">Explore our products</h2>
-              <p className="text-[10px] text-[#888] mt-0.5">Most ordered this week</p>
+              <p className="text-[10px] text-[#888] mt-0.5">Discover products from our collection</p>
             </div>
             <Link href="/shop" className="text-xs font-semibold text-[#1b4d3e] flex items-center gap-0.5 hover:underline py-1 px-2 -mr-2">
               View All <ChevronRight size={13} />
