@@ -34,9 +34,11 @@ function redirectWithCookies(
   request: NextRequest,
   response: NextResponse,
   pathname: string,
+  search = '',
 ): NextResponse {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
+  url.search = search;
   const redirect = NextResponse.redirect(url);
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;
@@ -96,7 +98,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (!hasRoleAccess(String(admin.role), pathname)) {
-      return redirectWithCookies(request, response, '/overview-dashboard?error=insufficient_permissions');
+      return redirectWithCookies(request, response, '/overview-dashboard', '?error=insufficient_permissions');
     }
   }
 
