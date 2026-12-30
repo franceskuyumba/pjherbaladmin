@@ -5,12 +5,13 @@ const ADMIN_ROUTE_PREFIXES = [
   '/admin',
   '/overview-dashboard',
   '/orders-management',
+  '/add-product',
 ];
 
 const ROLE_PERMISSIONS: Record<string, string[]> = {
   super_admin: ADMIN_ROUTE_PREFIXES,
   admin: ADMIN_ROUTE_PREFIXES,
-  inventory_manager: ['/admin/products', '/admin/inventory', '/overview-dashboard'],
+  inventory_manager: ['/admin/products', '/admin/inventory', '/add-product', '/overview-dashboard'],
   sales_staff: ['/orders-management', '/overview-dashboard'],
   customer_support: ['/admin/customers', '/orders-management', '/overview-dashboard'],
   marketing_manager: ['/admin/marketing', '/admin/blog', '/overview-dashboard'],
