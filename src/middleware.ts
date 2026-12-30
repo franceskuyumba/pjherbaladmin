@@ -1,128 +1,120 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-function getProjectRef(): string {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  return url.match(/https:\/\/([^.]+)\./)?.[1] ?? '';
-}
-
-function injectTokenFromHeader(request: NextRequest): void {
-  const token = request.headers.get('x-sb-token');
-  if (!token) return;
-  const hasCookie = request.cookies.getAll().some((c) => c.name.includes('auth-token'));
-  if (hasCookie) return;
-  request.cookies.set(`sb-${getProjectRef()}-auth-token`, token);
-}
-
-// Admin routes that require authentication
-const ADMIN_ROUTES = [
+const ADMIN_ROUTE_PREFIXES = [
+  '/admin',
   '/overview-dashboard',
   '/orders-management',
-  '/admin/products',
-  '/admin/customers',
-  '/admin/marketing',
-  '/admin/settings',
-  '/admin/blog',
-  '/admin/inventory',
 ];
 
-// Routes that are publicly accessible (no auth required)
-const PUBLIC_ROUTES = [
-  '/admin-login', '/admin/login', '/shop', '/auth',
-  '/login', '/register', '/forgot-password',
-  '/product', '/cart', '/checkout', '/order-success',
-  '/about', '/contact', '/blog', '/privacy-policy', '/terms',
-];
-
-// Role-based access control: which roles can access which route prefixes
 const ROLE_PERMISSIONS: Record<string, string[]> = {
-  super_admin: [
-    '/overview-dashboard', '/orders-management', '/admin/products',
-    '/admin/customers', '/admin/marketing', '/admin/settings',
-    '/admin/blog', '/admin/inventory',
-  ],
+  super_admin: ADMIN_ROUTE_PREFIXES,
+  admin: ADMIN_ROUTE_PREFIXES,
   inventory_manager: ['/admin/products', '/admin/inventory', '/overview-dashboard'],
-  orders_specialist: ['/orders-management', '/overview-dashboard'],
-  marketing_manager: ['/admin/marketing', '/admin/blog', '/overview-dashboard'],
+  sales_staff: ['/orders-management', '/overview-dashboard'],
   customer_support: ['/admin/customers', '/orders-management', '/overview-dashboard'],
+  marketing_manager: ['/admin/marketing', '/admin/blog', '/overview-dashboard'],
 };
 
-function isAdminRoute(pathname: string): boolean {
-  return ADMIN_ROUTES.some(route => pathname === route || pathname.startsWith(route + '/'));
+const LOGIN_PATHS = new Set(['/admin-login', '/admin/login']);
+
+function isAdminPath(pathname: string): boolean {
+  return ADMIN_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 }
 
-function isPublicRoute(pathname: string): boolean {
-  return PUBLIC_ROUTES.some(route => pathname === route || pathname.startsWith(route + '/'));
+function hasRoleAccess(role: string, pathname: string): boolean {
+  return (ROLE_PERMISSIONS[role] ?? []).some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 }
 
-function hasRoleAccess(role: string | undefined, pathname: string): boolean {
-  if (!role) return false;
-  if (role === 'super_admin') return true;
-  const allowed = ROLE_PERMISSIONS[role] || [];
-  return allowed.some(route => pathname === route || pathname.startsWith(route + '/'));
+function redirectWithCookies(
+  request: NextRequest,
+  response: NextResponse,
+  pathname: string,
+  search = '',
+): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = search;
+  const redirect = NextResponse.redirect(url);
+  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }
 
 export async function middleware(request: NextRequest) {
-  injectTokenFromHeader(request);
-  let supabaseResponse = NextResponse.next({ request });
+  let response = NextResponse.next({ request });
 
-  const { pathname } = request.nextUrl;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Redirect /admin to /overview-dashboard (admin home)
-  if (pathname === '/admin') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/overview-dashboard';
-    return NextResponse.redirect(url);
+  if (!supabaseUrl || !supabaseAnonKey) {
+    // Fail closed for administrative routes if authentication configuration is missing.
+    if (isAdminPath(request.nextUrl.pathname) && !LOGIN_PATHS.has(request.nextUrl.pathname)) {
+      return NextResponse.json({ error: 'Authentication service unavailable' }, { status: 503 });
+    }
+    return response;
   }
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            request.cookies.set(name, value);
-            supabaseResponse.cookies.set(name, value, options);
-          });
-        },
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
       },
-    }
-  );
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
+      },
+    },
+  });
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const pathname = request.nextUrl.pathname;
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-  // Protect admin routes — redirect unauthenticated users to /admin-login
-  if (isAdminRoute(pathname) && !isPublicRoute(pathname)) {
+  if (authError && isAdminPath(pathname) && !LOGIN_PATHS.has(pathname)) {
+    return redirectWithCookies(request, response, '/admin-login');
+  }
+
+  if (isAdminPath(pathname) && !LOGIN_PATHS.has(pathname)) {
     if (!user) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = '/admin-login';
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      return redirectWithCookies(request, response, '/admin-login');
     }
 
-    // RBAC: check role from user metadata or admin_users table
-    const role = user.user_metadata?.role as string | undefined;
-    if (role && !hasRoleAccess(role, pathname)) {
-      // Redirect to dashboard with insufficient permissions
-      const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = '/overview-dashboard';
-      dashboardUrl.searchParams.set('error', 'insufficient_permissions');
-      return NextResponse.redirect(dashboardUrl);
+    // Never trust user-editable user_metadata for authorization.
+    // The role is loaded from the server-controlled admin_users record.
+    const { data: admin, error: adminError } = await supabase
+      .from('admin_users')
+      .select('role, is_active')
+      .eq('auth_user_id', user.id)
+      .maybeSingle();
+
+    if (adminError || !admin || !admin.is_active) {
+      return redirectWithCookies(request, response, '/admin-login');
+    }
+
+    if (!hasRoleAccess(String(admin.role), pathname)) {
+      return redirectWithCookies(request, response, '/overview-dashboard', '?error=insufficient_permissions');
     }
   }
 
-  // If authenticated user visits admin login page, redirect to dashboard
-  if ((pathname === '/admin-login' || pathname === '/admin/login') && user) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = '/overview-dashboard';
-    return NextResponse.redirect(dashboardUrl);
+  if (LOGIN_PATHS.has(pathname) && user) {
+    const { data: admin } = await supabase
+      .from('admin_users')
+      .select('role, is_active')
+      .eq('auth_user_id', user.id)
+      .maybeSingle();
+
+    if (admin?.is_active) {
+      return redirectWithCookies(request, response, '/overview-dashboard');
+    }
   }
 
-  return supabaseResponse;
+  return response;
 }
 
 export const config = {
