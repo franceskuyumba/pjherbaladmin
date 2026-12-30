@@ -122,12 +122,15 @@ REVOKE ALL ON TABLE
   public.product_category_backup_brain_focus_20261022
 FROM anon, authenticated;
 
+DROP POLICY IF EXISTS categories_backup_deny_client_access ON public.categories_backup_20261022;
 CREATE POLICY categories_backup_deny_client_access
   ON public.categories_backup_20261022 FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
+DROP POLICY IF EXISTS product_category_backup_deny_client_access ON public.product_category_backup_20261022;
 CREATE POLICY product_category_backup_deny_client_access
   ON public.product_category_backup_20261022 FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
+DROP POLICY IF EXISTS product_category_backup_brain_focus_deny_client_access ON public.product_category_backup_brain_focus_20261022;
 CREATE POLICY product_category_backup_brain_focus_deny_client_access
   ON public.product_category_backup_brain_focus_20261022 FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
